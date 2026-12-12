@@ -1,0 +1,28 @@
+{
+  "name": "guild-phase-0",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Guild Phase 0 — static validation site for the project-first social platform",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "python3 -m http.server 4173 --directory dist",
+    "lint": "eslint . && stylelint \"src/styles/**/*.css\" && prettier --check .",
+    "format": "prettier --write .",
+    "validate:html": "html-validate \"dist/**/*.html\"",
+    "test": "npm run build && playwright test",
+    "test:headed": "npm run build && playwright test --headed"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "^1.49.1",
+    "eslint": "^9.17.0",
+    "html-validate": "^9.2.0",
+    "prettier": "^3.4.2",
+    "stylelint": "^16.12.0",
+    "stylelint-config-standard": "^36.0.1"
+  }
+}

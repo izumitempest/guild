@@ -48,5 +48,4 @@ See `docs/phase-0/deployment.md`.
 
 ## License
 
-Proprietary — all rights reserved. See docs/product-spec.md for the product
-definition this repository implements.
+All rights reserved. See [LICENSE](LICENSE).

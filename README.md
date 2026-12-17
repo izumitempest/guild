@@ -17,13 +17,13 @@ publication.
 
 ## Repository layout
 
-| Path | Contents |
-|---|---|
-| `docs/product-spec.md` | The complete Guild product specification (source of truth) |
-| `docs/phase-0/` | Phase 0 guides: deployment, measurement, creator interviews, launch checklist |
-| `src/` | Phase 0 static site source (pages, partials, styles, scripts) |
-| `scripts/` | Build and image-generation tooling (Node, no runtime dependencies) |
-| `tests/` | Playwright functional, accessibility and SEO tests |
+| Path                   | Contents                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| `docs/product-spec.md` | The complete Guild product specification (source of truth)                    |
+| `docs/phase-0/`        | Phase 0 guides: deployment, measurement, creator interviews, launch checklist |
+| `src/`                 | Phase 0 static site source (pages, partials, styles, scripts)                 |
+| `scripts/`             | Build and image-generation tooling (Node, no runtime dependencies)            |
+| `tests/`               | Playwright functional, accessibility and SEO tests                            |
 
 ## Requirements
 

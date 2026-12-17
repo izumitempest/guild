@@ -17,12 +17,24 @@ export default [
         window: 'readonly',
         fetch: 'readonly',
         URLSearchParams: 'readonly',
-        localStorage: 'readonly',
         matchMedia: 'readonly',
+        localStorage: 'readonly',
       },
     },
     rules: {
       'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
+  },
+  {
+    // Playwright evaluate() callbacks execute in the browser, not Node.
+    files: ['tests/**/*.js'],
+    languageOptions: {
+      globals: {
+        document: 'readonly',
+        getComputedStyle: 'readonly',
+        localStorage: 'readonly',
+        matchMedia: 'readonly',
+      },
     },
   },
 ];

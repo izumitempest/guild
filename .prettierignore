@@ -1,0 +1,5 @@
+# Product specification — preserved byte-for-byte; never reformat it.
+docs/product-spec.md
+
+dist/
+node_modules/

@@ -22,13 +22,7 @@ const PUBLIC_RELEASE = process.env.PUBLIC_RELEASE === '1';
 const read = (p) => readFile(p, 'utf8');
 
 async function buildHeaders() {
-  const lines = PUBLIC_RELEASE
-    ? []
-    : [
-        '/*',
-        '  X-Robots-Tag: noindex, nofollow',
-        '',
-      ];
+  const lines = PUBLIC_RELEASE ? [] : ['/*', '  X-Robots-Tag: noindex, nofollow', ''];
   await writeFile(path.join(DIST, '_headers'), lines.join('\n'));
 }
 
@@ -45,6 +39,16 @@ async function resolvePage(html, file) {
   }
   if (/@@partial/.test(resolved)) {
     throw new Error(`${file}: unresolved partial marker remains after expansion`);
+  }
+
+  // Page tokens. The subscribe form derives the project slug from the page's
+  // location: src/pages/projects/<slug>/index.html -> <slug>.
+  const slug = file.replace(/^projects\//, '').replace(/\/index\.html$/, '');
+  resolved = resolved.replaceAll('{{SUBSCRIBE_SOURCE}}', slug);
+
+  const leftover = resolved.match(/{{\w+}}/);
+  if (leftover) {
+    throw new Error(`${file}: unresolved token "${leftover[0]}" after expansion`);
   }
   return resolved;
 }
@@ -80,7 +84,7 @@ async function main() {
   await rm(DIST, { recursive: true, force: true });
   await mkdir(DIST, { recursive: true });
 
-  for (const dir of ['assets']) {
+  for (const dir of ['assets', 'scripts']) {
     const src = path.join(SRC, dir);
     if (existsSync(src)) await cp(src, path.join(DIST, dir), { recursive: true });
   }

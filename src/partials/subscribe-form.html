@@ -1,0 +1,43 @@
+<!-- @@parent must define: SUBSCRIBE_SOURCE (project slug) and SUBSCRIBE_TITLE via
+     a per-page build token. This partial is intentionally generic. -->
+
+<section class="container subscribe-section" id="subscribe" aria-labelledby="subscribe-title">
+  <div class="subscribe">
+    <h2 class="subscribe__title" id="subscribe-title">Follow this project by email</h2>
+    <p class="subscribe__note">
+      One message per release. No accounts, no digest spam, unsubscribe in a click.
+    </p>
+
+    <!-- Buttondown embedded form (double opt-in). Action URL is completed when the
+         Buttondown account is configured — see docs/phase-0/deployment.md. -->
+    <form
+      class="subscribe__form"
+      action="https://buttondown.com/api/emails/embed-subscribe/REPLACE_WITH_BUTTONDOWN_USER"
+      method="post"
+      target="_blank"
+      rel="noopener"
+    >
+      <div class="subscribe__field">
+        <label class="subscribe__label" for="sub-email">Email address</label>
+        <input
+          class="subscribe__input"
+          id="sub-email"
+          type="email"
+          name="email"
+          autocomplete="email"
+          required
+          placeholder="you@domain.dev"
+        />
+        <input type="hidden" name="project_slug" value="{{SUBSCRIBE_SOURCE}}" />
+      </div>
+      <div class="subscribe__submit">
+        <button class="btn btn-primary btn-small" type="submit">Follow this project</button>
+      </div>
+    </form>
+
+    <p class="subscribe__hint">
+      Protected by double opt-in — we send a confirmation link first. Adding your address is
+      anonymous until you confirm.
+    </p>
+  </div>
+</section>

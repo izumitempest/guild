@@ -4,6 +4,9 @@
     "custom-property-pattern": null,
     "selector-class-pattern": null,
     "color-function-notation": "modern",
-    "declaration-block-no-duplicate-properties": true
+    "declaration-block-no-duplicate-properties": true,
+    "media-feature-range-notation": null,
+    "media-feature-name-no-vendor-prefix": null,
+    "value-keyword-case": null
   }
 }

@@ -17,6 +17,8 @@ export default [
         window: 'readonly',
         fetch: 'readonly',
         URLSearchParams: 'readonly',
+        localStorage: 'readonly',
+        matchMedia: 'readonly',
       },
     },
     rules: {

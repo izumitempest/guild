@@ -1,0 +1,143 @@
+/* Guild design tokens — single source of truth for color, type, space, motion.
+   Dark is the default theme; light applies via media query or explicit [data-theme]. */
+
+:root {
+  /* Warm ink dark theme (default) */
+  --bg: #14110e;
+  --bg-raised: #1b1815;
+  --bg-raised-2: #211e1a;
+  --bg-inset: #100e0b;
+  --line: #292622;
+  --line-strong: #3b372f;
+  --text: #ece7dc;
+  --text-dim: #a8a293;
+  --text-faint: #767165;
+  --accent: #8fd4b2;
+  --accent-strong: #abe3c5;
+  --accent-ink: #10281c;
+  --accent-soft: rgb(143 212 178 / 12%);
+  --brass: #d3a860;
+  --danger: #e08a7a;
+  --ok: #8fd4b2;
+  --shadow: 0 18px 50px rgb(0 0 0 / 45%);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --bg: #faf8f2;
+    --bg-raised: #fff;
+    --bg-raised-2: #f4f1e9;
+    --bg-inset: #efece3;
+    --line: #e0dcd0;
+    --line-strong: #c7c2b3;
+    --text: #211e19;
+    --text-dim: #57534a;
+    --text-faint: #847f72;
+    --accent: #1f5f47;
+    --accent-strong: #174a37;
+    --accent-ink: #f2faf5;
+    --accent-soft: rgb(31 95 71 / 10%);
+    --brass: #8a6a1e;
+    --danger: #a4462f;
+    --ok: #1f5f47;
+    --shadow: 0 18px 48px rgb(23 20 15 / 14%);
+
+    color-scheme: light;
+  }
+}
+
+[data-theme='light'] {
+  --bg: #faf8f2;
+  --bg-raised: #fff;
+  --bg-raised-2: #f4f1e9;
+  --bg-inset: #efece3;
+  --line: #e0dcd0;
+  --line-strong: #c7c2b3;
+  --text: #211e19;
+  --text-dim: #57534a;
+  --text-faint: #847f72;
+  --accent: #1f5f47;
+  --accent-strong: #174a37;
+  --accent-ink: #f2faf5;
+  --accent-soft: rgb(31 95 71 / 10%);
+  --brass: #8a6a1e;
+  --danger: #a4462f;
+  --ok: #1f5f47;
+  --shadow: 0 18px 48px rgb(23 20 15 / 14%);
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #14110e;
+  --bg-raised: #1b1815;
+  --bg-raised-2: #211e1a;
+  --bg-inset: #100e0b;
+  --line: #292622;
+  --line-strong: #3b372f;
+  --text: #ece7dc;
+  --text-dim: #a8a293;
+  --text-faint: #767165;
+  --accent: #8fd4b2;
+  --accent-strong: #abe3c5;
+  --accent-ink: #10281c;
+  --accent-soft: rgb(143 212 178 / 12%);
+  --brass: #d3a860;
+  --danger: #e08a7a;
+  --ok: #8fd4b2;
+  --shadow: 0 18px 50px rgb(0 0 0 / 45%);
+
+  color-scheme: dark;
+}
+
+html {
+  /* Typography */
+  --font-display: Fraunces, georgia, serif;
+  --font-sans: Inter, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', menlo, monospace;
+
+  /* Type scale */
+  --step--1: 0.8125rem; /* 13px — mono metadata */
+  --step-0: 1rem; /* 16px — small body */
+  --step-1: 1.0625rem; /* 17px — body */
+  --step-2: 1.25rem; /* 20px — lead */
+  --step-3: 1.5625rem; /* 25px — section titles */
+  --step-4: clamp(1.9rem, 3.4vw, 2.6rem); /* project name */
+  --step-5: clamp(2.6rem, 6.2vw, 4rem); /* display */
+
+  /* Spacing scale (4px base) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
+  --s-9: 6.5rem;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius: 12px;
+  --radius-lg: 18px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur: 220ms;
+  --dur-slow: 340ms;
+
+  /* Layout */
+  --measure: 68ch;
+  --page-max: 74rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur: 1ms;
+    --dur-slow: 1ms;
+  }
+}

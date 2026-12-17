@@ -48,6 +48,11 @@ test('theme toggle flips the color scheme and persists the choice', async ({ pag
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
 
+  // The body has a colour transition (220ms); sample only after it settles.
+  await page.waitForFunction(
+    (previous) => getComputedStyle(document.body).backgroundColor !== previous,
+    before,
+  );
   const after = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(after).not.toBe(before);
 

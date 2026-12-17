@@ -1,15 +1,16 @@
-<!-- @@parent must define: SUBSCRIBE_SOURCE (project slug) and SUBSCRIBE_TITLE via
-     a per-page build token. This partial is intentionally generic. -->
-
+<!-- Token: SUBSCRIBE_SOURCE (project slug), substituted at build time. -->
 <section class="container subscribe-section" id="subscribe" aria-labelledby="subscribe-title">
   <div class="subscribe">
     <h2 class="subscribe__title" id="subscribe-title">Follow this project by email</h2>
     <p class="subscribe__note">
-      One message per release. No accounts, no digest spam, unsubscribe in a click.
+      Phase 0 pilot subscriptions tell us whether visitors care enough about a project to subscribe.
+      Expect occasional updates about the Guild experiment itself, not automatic release
+      notifications. No account, no more than one email a month, unsubscribe in a click.
     </p>
 
     <!-- Buttondown embedded form (double opt-in). Action URL is completed when the
-         Buttondown account is configured — see docs/phase-0/deployment.md. -->
+         Buttondown account is configured — see docs/phase-0/deployment.md. The
+         `embed=1` and `tag` fields are Buttondown's documented embed inputs. -->
     <form
       class="subscribe__form"
       action="https://buttondown.com/api/emails/embed-subscribe/REPLACE_WITH_BUTTONDOWN_USER"
@@ -28,7 +29,8 @@
           required
           placeholder="you@domain.dev"
         />
-        <input type="hidden" name="project_slug" value="{{SUBSCRIBE_SOURCE}}" />
+        <input type="hidden" name="embed" value="1" />
+        <input type="hidden" name="tag" value="guild-phase0-{{SUBSCRIBE_SOURCE}}" />
       </div>
       <div class="subscribe__submit">
         <button class="btn btn-primary btn-small" type="submit">Follow this project</button>

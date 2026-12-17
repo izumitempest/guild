@@ -2,7 +2,8 @@
   "extends": ["html-validate:recommended"],
   "rules": {
     "no-trailing-whitespace": "off",
-    "void-style": ["error", { "style": "omit" }],
+    "doctype-style": ["error", { "style": "lowercase" }],
+    "void-style": ["error", { "style": "selfclosing" }],
     "attribute-boolean-style": ["error", { "style": "omit" }],
     "no-inline-style": "off"
   }

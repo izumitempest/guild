@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guild — project-first public homes for software</title>
+    <meta
+      name="description"
+      content="Guild gives every software project a permanent public page: development history, release activity, and an audience. Phase 0 validation build."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <link
+      rel="preload"
+      href="/assets/fonts/fraunces-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <link rel="canonical" href="https://guild.pages.dev/" />
+    <meta property="og:site_name" content="Guild" />
+    <meta property="og:title" content="Guild — project-first public homes for software" />
+    <meta
+      property="og:description"
+      content="Every software project gets a public, followable home."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://guild.pages.dev/" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('guild-theme');
+          if (t === 'light' || t === 'dark') {
+            document.documentElement.setAttribute('data-theme', t);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- @@partial:notice-strip -->
+
+    <!-- @@partial:masthead -->
+
+    <main id="main">
+      <header class="container index-lede">
+        <h1 class="display" style="font-size: var(--step-4)">Projects, with provenance.</h1>
+        <p class="lede">
+          Guild is a public home for each project: what it is, how it is built, what shipped last.
+          The pages below are illustrative examples from the Phase 0 validation kit. Real creator
+          projects join them once the pilot starts.
+        </p>
+      </header>
+
+      <section class="container" aria-labelledby="projects-title">
+        <div class="section-head">
+          <h2 class="section-head__title" id="projects-title">Projects</h2>
+          <span class="section-head__aside">4 upcoming · 1 example live</span>
+        </div>
+        <ol class="project-index">
+          <li class="project-index__item">
+            <span class="project-index__rank">01</span>
+            <div>
+              <p class="project-index__name"><a href="/projects/ferroline/">Ferroline</a></p>
+              <p class="project-index__blurb">
+                Stacked diff review in the terminal. Developer tools, in development.
+              </p>
+            </div>
+            <span class="project-index__state">illustrative example</span>
+          </li>
+          <li class="project-index__item">
+            <span class="project-index__rank">02</span>
+            <div>
+              <p class="project-index__name">Mossbank</p>
+              <p class="project-index__blurb">
+                Self-hosted, privacy-first web analytics. Infrastructure.
+              </p>
+            </div>
+            <span class="project-index__state">illustrative — in design</span>
+          </li>
+          <li class="project-index__item">
+            <span class="project-index__rank">03</span>
+            <div>
+              <p class="project-index__name">Tideglass</p>
+              <p class="project-index__blurb">
+                Tide and swell predictions for sea kayakers. Mobile application.
+              </p>
+            </div>
+            <span class="project-index__state">illustrative — in design</span>
+          </li>
+          <li class="project-index__item">
+            <span class="project-index__rank">04</span>
+            <div>
+              <p class="project-index__name">Loam</p>
+              <p class="project-index__blurb">
+                Structured concurrency for Go, in a small library. Open-source.
+              </p>
+            </div>
+            <span class="project-index__state">illustrative — in design</span>
+          </li>
+          <li class="project-index__item">
+            <span class="project-index__rank">05</span>
+            <div>
+              <p class="project-index__name">Persimmon</p>
+              <p class="project-index__blurb">
+                A cozy puzzle game about running a night train. Games.
+              </p>
+            </div>
+            <span class="project-index__state">illustrative — in design</span>
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <!-- @@partial:footer -->
+
+    <script src="/scripts/site.js" defer></script>
+  </body>
+</html>

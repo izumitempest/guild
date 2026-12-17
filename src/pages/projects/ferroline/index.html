@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ferroline — stacked diff review in the terminal</title>
+    <meta
+      name="description"
+      content="Ferroline is a Rust terminal tool for reviewing stacked diffs: one command walks the stack, the keyboard stays in charge. Illustrated by Guild, an example project page."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <link
+      rel="preload"
+      href="/assets/fonts/fraunces-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <link rel="canonical" href="https://guild.pages.dev/projects/ferroline/" />
+    <meta property="og:site_name" content="Guild" />
+    <meta property="og:title" content="Ferroline — stacked diff review in the terminal" />
+    <meta property="og:description" content="A Rust terminal tool for reviewing stacked diffs." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://guild.pages.dev/projects/ferroline/" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('guild-theme');
+          if (t === 'light' || t === 'dark') {
+            document.documentElement.setAttribute('data-theme', t);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- @@partial:notice-strip -->
+
+    <!-- @@partial:masthead -->
+
+    <main id="main">
+      <header class="container project-hero">
+        <div class="project-hero__grid">
+          <div>
+            <p class="project-hero__kicker mono">
+              <a class="text-link" href="/">Developer tools</a>
+              <span class="sep">/</span>
+              <span>In development</span>
+            </p>
+            <h1 class="display project-hero__name">
+              Ferroline
+              <span class="project-name-suffix">v0.7.0</span>
+            </h1>
+            <p class="lede">
+              Stacked diffs reviewed at terminal speed. Ferroline puts the whole stack in one pane,
+              keeps your hands on the keyboard, and stays off GitHub's plate.
+            </p>
+            <ul class="tag-list project-hero__meta">
+              <li><span class="tag">rust</span></li>
+              <li><span class="tag">tui</span></li>
+              <li><span class="tag">git</span></li>
+              <li><span class="tag">code review</span></li>
+              <li><span class="tag">terminal</span></li>
+            </ul>
+            <div class="project-hero__actions">
+              <a class="btn btn-ghost" href="#repository" aria-describedby="repo-link-caveat">
+                Repository
+                <svg
+                  viewBox="0 0 16 16"
+                  width="13"
+                  height="13"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  aria-hidden="true"
+                >
+                  <path d="M6 3.5h2.5V6M13.5 2.5l-6 6M9.5 9.5l4 4M12 2.5h1.5v9h-9" />
+                </svg>
+              </a>
+              <a class="btn btn-primary" href="#subscribe">Follow by email</a>
+            </div>
+            <p class="illustrative-note" id="repo-link-caveat" style="margin-top: var(--s-3)">
+              Repository links on this example page are placeholders. A real page links the code.
+            </p>
+          </div>
+
+          <aside class="glance" id="repository" aria-label="Repository at a glance">
+            <div class="glance__head">
+              <span class="glance__title">At a glance</span>
+              <span class="mono faint">illustrative</span>
+            </div>
+            <ul class="glance__rows">
+              <li class="glance__row">
+                <span class="glance__term">owner</span>
+                <span class="glance__def mono">marenbuilds</span>
+              </li>
+              <li class="glance__row">
+                <span class="glance__term">language</span>
+                <span class="glance__def">Rust</span>
+              </li>
+              <li class="glance__row">
+                <span class="glance__term">latest release</span>
+                <span class="glance__def">
+                  v0.7.0
+                  <small>19 Oct 2026</small>
+                </span>
+              </li>
+              <li class="glance__row">
+                <span class="glance__term">license</span>
+                <span class="glance__def">MIT</span>
+              </li>
+              <li class="glance__row">
+                <span class="glance__term">stars</span>
+                <span class="glance__def">812</span>
+              </li>
+              <li class="glance__row">
+                <span class="glance__term">activity</span>
+                <span class="glance__def">14 days ago</span>
+              </li>
+            </ul>
+            <div style="padding: 0 var(--s-5) var(--s-5)">
+              <div
+                class="language-bar"
+                role="img"
+                aria-label="Language mix: Rust 94.1 percent, Go 4.2 percent, Shell 1.7 percent."
+              >
+                <span
+                  class="language-bar__seg"
+                  style="width: 94.1%; background: var(--brass)"
+                ></span>
+                <span
+                  class="language-bar__seg"
+                  style="width: 4.2%; background: var(--accent)"
+                ></span>
+                <span
+                  class="language-bar__seg"
+                  style="width: 1.7%; background: var(--text-faint)"
+                ></span>
+              </div>
+              <div class="language-bar__legend">
+                <span>
+                  <i class="language-bar__dot" style="background: var(--brass)"></i>
+                  Rust 94.1
+                </span>
+                <span>
+                  <i class="language-bar__dot" style="background: var(--accent)"></i>
+                  Go 4.2
+                </span>
+                <span>
+                  <i class="language-bar__dot" style="background: var(--text-faint)"></i>
+                  Shell 1.7
+                </span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </header>
+
+      <section class="container showcase" aria-label="Terminal session example">
+        <figure class="showcase__frame">
+          <figcaption class="showcase__bar">
+            <span class="showcase__dots">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+            <span>ferroline — zsh — 80×24</span>
+            <span style="margin-left: auto">illustrative</span>
+          </figcaption>
+          <div class="terminal">
+            <span class="t-plain">$</span>
+            <span class="t-green">ferroline</span>
+            <span class="t-plain">review --stack feat/dual-writer</span>
+            <span class="t-dim">ferroline 0.7.0 · stack 6 commits · worktree ~/code/idp</span>
+
+            <span class="t-green">stack</span>
+            feat/dual-writer
+            <span class="t-dim">based on main 4d8e01c</span>
+            <span class="t-plain">1/6 refactor(idp): split token issuer from session store</span>
+            <span class="t-plain">2/6 test(idp): make token expiry deterministic</span>
+            <span class="t-dim">3/6 feat(idp): rotate refresh tokens on use</span>
+            <span class="t-plain">────────────────────────────────────────────────</span>
+            <span class="t-plain">-14 auth.rs +31 session.rs +8 store/mod.rs</span>
+            <span class="t-dim">4/6 fix(idp): revoke sibling sessions on rotation</span>
+            <span class="t-plain">5/6 docs: rotation diagram</span>
+            <span class="t-plain">6/6 release: 0.7.0</span>
+
+            <span class="t-green">actions</span>
+            a approve r request n note / search ? help
+            <span class="t-plain">notes on 1/6 2nd-pass: the expiry test needs a clock stub</span>
+            <span class="t-brass">▍</span>
+          </div>
+        </figure>
+      </section>
+
+      <div class="container body-grid">
+        <div>
+          <section class="prose" aria-labelledby="why-title">
+            <div class="section-head">
+              <h2 class="section-head__title" id="why-title">The shape of the tool</h2>
+              <span class="section-head__aside">origin — creator, not imported</span>
+            </div>
+            <p>
+              A stacked diff is one change, cut into commits that lean on each other. Reviewing it
+              means moving up and down the stack without losing your place, which is where browser
+              tabs and editor panes fall over. Ferroline reads the stack from git and gives it a
+              single screen: commits in order, diffs inside, notes attached to the commit they
+              belong to.
+            </p>
+            <p>
+              It does not replace GitHub, CI, or your editor. It is the surface you open when a
+              stack needs a careful read, and it is scriptable: notes and verdicts exit as JSON for
+              the checks you already run.
+            </p>
+          </section>
+
+          <section aria-labelledby="timeline-title">
+            <div class="section-head">
+              <h2 class="section-head__title" id="timeline-title">Development timeline</h2>
+              <span class="section-head__aside">Repository activity and creator updates</span>
+            </div>
+            <ol class="timeline" reversed>
+              <li class="timeline__item timeline__item--origin-creator">
+                <span class="timeline__rail" aria-hidden="true"></span>
+                <span class="timeline__dot" aria-hidden="true"></span>
+                <span class="timeline__date"><time datetime="2026-11-02">2 Nov 2026</time></span>
+                <div class="timeline__entry">
+                  <p class="timeline__kind">
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M2.5 13.5l9-9M10.5 2.5H14V6" />
+                    </svg>
+                    Development log
+                  </p>
+                  <h3 class="timeline__title">Triage is the feature</h3>
+                  <p class="timeline__body">
+                    I stopped adding commands for three weeks and built review triage instead. The
+                    stack view now picks up where the last review stopped, so an abandoned half-read
+                    stack opens on the commit you left rather than at the top.
+                  </p>
+                </div>
+              </li>
+
+              <li class="timeline__item timeline__item--origin-github">
+                <span class="timeline__rail" aria-hidden="true"></span>
+                <span class="timeline__dot" aria-hidden="true"></span>
+                <span class="timeline__date"><time datetime="2026-10-19">19 Oct 2026</time></span>
+                <div class="timeline__entry">
+                  <p class="timeline__kind">
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 8.5 6.5 12 13 4" />
+                    </svg>
+                    Repository release
+                  </p>
+                  <h3 class="timeline__title">Ferroline 0.7.0 — Annotate</h3>
+                  <p class="timeline__body">
+                    Notes live inside the session and export with verdicts. Also: single-level undo
+                    for notes, a faster first paint on stacks above 20 commits, and the end of
+                    "unhandled diff for rename-only".
+                  </p>
+                </div>
+              </li>
+
+              <li class="timeline__item timeline__item--origin-github">
+                <span class="timeline__rail" aria-hidden="true"></span>
+                <span class="timeline__dot" aria-hidden="true"></span>
+                <span class="timeline__date"><time datetime="2026-10-05">5 Oct 2026</time></span>
+                <div class="timeline__entry">
+                  <p class="timeline__kind">
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M2 4h12M2 8h8M2 12h5" />
+                    </svg>
+                    Changelog updated
+                  </p>
+                  <h3 class="timeline__title">v0.7.0 changelog added</h3>
+                  <p class="timeline__body">
+                    Covers the annotation layer, the notes export format, and two fixes found in use
+                    on the largest internal stack.
+                  </p>
+                </div>
+              </li>
+
+              <li class="timeline__item timeline__item--origin-creator">
+                <span class="timeline__rail" aria-hidden="true"></span>
+                <span class="timeline__dot" aria-hidden="true"></span>
+                <span class="timeline__date"><time datetime="2026-09-14">14 Sep 2026</time></span>
+                <div class="timeline__entry">
+                  <p class="timeline__kind">
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <circle cx="8" cy="8" r="6" />
+                      <path d="M8 4.5V8l2.5 1.8" />
+                    </svg>
+                    Milestone
+                  </p>
+                  <h3 class="timeline__title">Stacked review works end to end</h3>
+                  <p class="timeline__body">
+                    The first stack a user reviewed with only Ferroline open: walk six commits,
+                    leave two notes, approve, exit. Two weeks of trial runs in an editor produced
+                    the awkward bits that are now gone.
+                  </p>
+                </div>
+              </li>
+
+              <li class="timeline__item timeline__item--origin-creator">
+                <span class="timeline__rail" aria-hidden="true"></span>
+                <span class="timeline__dot" aria-hidden="true"></span>
+                <span class="timeline__date"><time datetime="2026-08-28">28 Aug 2026</time></span>
+                <div class="timeline__entry">
+                  <p class="timeline__kind">
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path d="M2.5 13.5l9-9M10.5 2.5H14V6" />
+                    </svg>
+                    Development log
+                  </p>
+                  <h3 class="timeline__title">Why the diff renderer was rewritten</h3>
+                  <p class="timeline__body">
+                    The old renderer diffed text line by line and moved struct changes badly. The
+                    new one treats each hunk as an annotation target, which is what made
+                    notes-on-commit mechanics possible at all.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </section>
+        </div>
+
+        <aside aria-label="Latest release and activity">
+          <div class="aside-card">
+            <h2 class="aside-card__title">Latest release</h2>
+            <p class="mono dim" style="font-size: var(--step--1)">v0.7.0 — 19 Oct 2026</p>
+            <ul
+              style="
+                list-style: none;
+                padding: 0;
+                margin: var(--s-4) 0 0;
+                color: var(--text-dim);
+                font-size: var(--step-0);
+                display: grid;
+                gap: var(--s-3);
+              "
+            >
+              <li>Notes export as JSON alongside verdicts</li>
+              <li>Undo for a single note, not the session</li>
+              <li>Faster first paint on stacks over 20 commits</li>
+              <li>Rename-only diffs handled</li>
+            </ul>
+            <p style="margin-top: var(--s-4)">
+              <span class="chip">Release notes on GitHub — illustrative</span>
+            </p>
+          </div>
+
+          <div class="aside-card">
+            <h2 class="aside-card__title">Commits, 13 weeks</h2>
+            <div
+              class="sparkbars"
+              role="img"
+              aria-label="Illustrative weekly commit counts ranging from 2 to 41 commits."
+            >
+              <span style="height: 22%"></span>
+              <span style="height: 41%"></span>
+              <span style="height: 58%"></span>
+              <span style="height: 34%"></span>
+              <span style="height: 67%"></span>
+              <span style="height: 95%"></span>
+              <span style="height: 48%"></span>
+              <span style="height: 30%"></span>
+              <span style="height: 55%"></span>
+              <span style="height: 80%"></span>
+              <span style="height: 40%"></span>
+              <span style="height: 26%"></span>
+              <span style="height: 60%"></span>
+            </div>
+            <p class="aside-card__foot">Peak 41 · last active 14 days ago · illustrative</p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- @@partial:subscribe-form -->
+
+      <section class="container creator" aria-labelledby="creator-title">
+        <div class="section-head">
+          <h2 class="section-head__title" id="creator-title">Made by</h2>
+        </div>
+        <div class="creator__card">
+          <svg
+            class="creator__avatar"
+            viewBox="0 0 52 52"
+            role="img"
+            aria-label="Avatar placeholder: MV"
+          >
+            <rect width="52" height="52" rx="26" fill="var(--accent-soft)" />
+            <text
+              x="26"
+              y="32"
+              text-anchor="middle"
+              font-family="Inter, sans-serif"
+              font-size="17"
+              font-weight="600"
+              fill="var(--accent)"
+            >
+              MV
+            </text>
+          </svg>
+          <div>
+            <p class="creator__name">Maren Volkov</p>
+            <p class="creator__handle">@marenbuilds</p>
+          </div>
+          <p class="creator__bio">
+            Builds small terminal tools for reading code. Ferroline came out of six months of
+            stacked-branch work on an internal identity platform. Fictional example creator — the
+            real page belongs to a real person.
+          </p>
+        </div>
+      </section>
+
+      <section class="container discussion" aria-labelledby="discussion-title">
+        <div class="section-head">
+          <h2 class="section-head__title" id="discussion-title">Discussion</h2>
+          <span class="section-head__aside">opens with accounts at launch</span>
+        </div>
+        <p class="discussion__empty">
+          No comments yet. Guild accounts open after the validation pilot, so there is nothing to
+          reply to here yet.
+        </p>
+      </section>
+    </main>
+
+    <!-- @@partial:footer -->
+
+    <script src="/scripts/site.js" defer></script>
+  </body>
+</html>

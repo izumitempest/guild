@@ -71,7 +71,7 @@ async function buildPages() {
 }
 
 async function concatCss() {
-  const order = ['tokens.css', 'base.css', 'components.css', 'pages.css'];
+  const order = ['tokens.css', 'base.css', 'components.css', 'pages.css', 'projects.css'];
   const parts = [];
   for (const file of order) {
     parts.push(await read(path.join(SRC, 'styles', file)));

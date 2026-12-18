@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:og": "node scripts/render-og.mjs",
     "serve": "python3 -m http.server 4173 --directory dist",
     "lint": "eslint . && stylelint \"src/styles/**/*.css\" && prettier --check .",
     "format": "prettier --write .",

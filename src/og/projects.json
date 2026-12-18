@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "ferroline",
+    "name": "Ferroline",
+    "tagline": "Stacked diffs, reviewed in the terminal.",
+    "kicker": "Developer tools · In development",
+    "motif": "terminal",
+    "accent": "#8fd4b2"
+  },
+  {
+    "slug": "mossbank",
+    "name": "Mossbank",
+    "tagline": "Web analytics you can host on your own hardware.",
+    "kicker": "Infrastructure · Active",
+    "motif": "chart",
+    "accent": "#86b8c9"
+  },
+  {
+    "slug": "tideglass",
+    "name": "Tideglass",
+    "tagline": "Tide and swell forecasts for sea kayakers.",
+    "kicker": "Mobile application · In development",
+    "motif": "wave",
+    "accent": "#8fa3d8"
+  },
+  {
+    "slug": "loam",
+    "name": "Loam",
+    "tagline": "Structured concurrency for Go, in one file.",
+    "kicker": "Open-source library · Active",
+    "motif": "braces",
+    "accent": "#a3be7a"
+  },
+  {
+    "slug": "persimmon",
+    "name": "Persimmon",
+    "tagline": "A quiet puzzle game about a night train.",
+    "kicker": "Games · In development",
+    "motif": "train",
+    "accent": "#d89a62"
+  }
+]

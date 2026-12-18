@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en" data-project="loam">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Loam — structured concurrency for Go</title>
+<meta
+  name="description"
+  content="Loam gives Go structured concurrency: scopes, retries, and cancellation that returns when the work does. Illustrated by Guild."
+/>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/assets/site.css" />
+<link rel="canonical" href="https://guild.pages.dev/projects/loam/" />
+<meta property="og:site_name" content="Guild" />
+<meta property="og:title" content="Loam — structured concurrency for Go" />
+<meta property="og:description" content="Structured concurrency for Go, in one file." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://guild.pages.dev/projects/loam/" />
+<meta property="og:image" content="https://guild.pages.dev/assets/og/loam.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('guild-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- @@partial:notice-strip -->
+
+<!-- @@partial:masthead -->
+
+<main id="main">
+  <header class="container project-hero">
+    <div class="project-hero__grid">
+      <div>
+        <p class="project-hero__kicker mono">
+          <a class="text-link" href="/">Open-source library</a>
+          <span class="sep">/</span>
+          <span>Active</span>
+        </p>
+        <h1 class="display project-hero__name">
+          Loam<span class="project-name-suffix">v1.2.0</span>
+        </h1>
+        <p class="lede">
+          Loam gives Go structured concurrency: a tree of work that starts with you and
+          returns when you do. One file, no code generation, no runtime.
+        </p>
+        <ul class="tag-list project-hero__meta">
+          <li><span class="tag">go</span></li>
+          <li><span class="tag">concurrency</span></li>
+          <li><span class="tag">library</span></li>
+          <li><span class="tag">stdlib only</span></li>
+        </ul>
+        <div class="project-hero__actions">
+          <a class="btn btn-ghost" href="#repository" aria-describedby="repo-link-caveat">
+            Repository
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M6 3.5h2.5V6M13.5 2.5l-6 6M9.5 9.5l4 4M12 2.5h1.5v9h-9" />
+            </svg>
+          </a>
+          <a class="btn btn-primary" href="#subscribe">Follow by email</a>
+        </div>
+        <p class="illustrative-note" id="repo-link-caveat" style="margin-top: var(--s-3)">
+          Repository links on this example page are placeholders. A real page links the code.
+        </p>
+      </div>
+
+      <aside class="glance" id="repository" aria-label="Repository at a glance">
+        <div class="glance__head">
+          <span class="glance__title">At a glance</span>
+          <span class="mono faint">illustrative</span>
+        </div>
+        <ul class="glance__rows">
+          <li class="glance__row">
+            <span class="glance__term">owner</span>
+            <span class="glance__def mono">hallstrom</span>
+          </li>
+          <li class="glance__row">
+            <span class="glance__term">language</span>
+            <span class="glance__def">Go</span>
+          </li>
+          <li class="glance__row">
+            <span class="glance__term">latest release</span>
+            <span class="glance__def">v1.2.0<small>21 Nov 2026</small></span>
+          </li>
+          <li class="glance__row">
+            <span class="glance__term">license</span>
+            <span class="glance__def">MIT</span>
+          </li>
+          <li class="glance__row">
+            <span class="glance__term">stars</span>
+            <span class="glance__def">3,046</span>
+          </li>
+          <li class="glance__row">
+            <span class="glance__term">activity</span>
+            <span class="glance__def">6 days ago</span>
+          </li>
+        </ul>
+        <div style="padding: 0 var(--s-5) var(--s-5)">
+          <div class="language-bar" role="img" aria-label="Language mix: Go 97.5 percent, Makefile 2.5 percent.">
+            <span class="language-bar__seg" style="width: 97.5%; background: var(--brass)"></span>
+            <span class="language-bar__seg" style="width: 2.5%; background: var(--accent)"></span>
+          </div>
+          <div class="language-bar__legend">
+            <span><i class="language-bar__dot" style="background: var(--brass)"></i>Go 97.5</span>
+            <span><i class="language-bar__dot" style="background: var(--accent)"></i>Makefile 2.5</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <div class="container body-grid" style="margin-top: var(--s-7)">
+    <div class="doc-grid">
+      <nav class="doc-nav" aria-label="Documentation">
+        <p class="doc-nav__title">docs · example</p>
+        <ul>
+          <li><a href="#scope">A scope that returns</a></li>
+          <li><a href="#retry">Retries with a bound</a></li>
+          <li><a href="#api">Package surface</a></li>
+        </ul>
+      </nav>
+
+      <div>
+        <section class="prose" id="scope" aria-labelledby="why-title">
+          <div class="section-head">
+            <h2 class="section-head__title" id="why-title">Goroutines that answer to a scope</h2>
+            <span class="section-head__aside">origin — creator, not imported</span>
+          </div>
+          <p>
+            A goroutine started with the go statement outlives the function that made it, and
+            nothing in the language waits for it. Loam wraps work in a scope: start what you
+            need inside it, and the scope does not return until the work finishes, fails, or
+            is cancelled.
+          </p>
+          <p>
+            Cancellation travels down the scope and errors travel back up, the same way
+            errgroup moved the community toward scopes without the type. Loam keeps the file
+            small because the whole job is one tree and two rules.
+          </p>
+        </section>
+
+        <section id="retry" style="margin-top: var(--s-8)" aria-labelledby="code-title">
+          <div class="section-head">
+            <h2 class="section-head__title" id="code-title">What it reads like</h2>
+            <span class="section-head__aside">example code · illustrative</span>
+          </div>
+          <div class="codeblock">
+<span class="c-cm">// fetch both feeds; the scope holds until they return</span>
+s := loam.Scope(ctx)
+<span class="c-cm">// run with a bound and a deadline, retry transport wobble</span>
+err := s.Run(func(t loam.Task) <span class="c-kw">error</span> {
+  g := t.Go(feed, urlA, http.DefaultClient)
+  h := t.Go(feed, urlB, http.DefaultClient)
+  a, err := g.Result()
+  <span class="c-kw">if</span> err != <span class="c-kw">nil</span> { <span class="c-kw">return</span> err }
+  b, err := h.Result()
+  <span class="c-kw">if</span> err != <span class="c-kw">nil</span> { <span class="c-kw">return</span> err }
+  render(a, b)
+  <span class="c-kw">return</span> <span class="c-kw">nil</span>
+}, loam.Retries(3), loam.Deadline(2*time.Second))
+          </div>
+        </section>
+
+        <section id="api" style="margin-top: var(--s-8)" aria-labelledby="api-title">
+          <div class="section-head">
+            <h2 class="section-head__title" id="api-title">Package surface</h2>
+            <span class="section-head__aside">example table · illustrative</span>
+          </div>
+          <div style="overflow-x: auto">
+            <table class="api-table">
+              <thead>
+                <tr>
+                  <th scope="col">Symbol</th>
+                  <th scope="col">What it does</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Scope(ctx)</td>
+                  <td>Opens a scope bound to a context and returns it after the work runs.</td>
+                </tr>
+                <tr>
+                  <td>Task.Go(fn, args...)</td>
+                  <td>Starts work inside the scope; the returned result is read like a future.</td>
+                </tr>
+                <tr>
+                  <td>Task.Run(fn, opts...)</td>
+                  <td>Runs fn with retry and deadline options; blocking by design.</td>
+                </tr>
+                <tr>
+                  <td>Retries(n)</td>
+                  <td>Bounds retries with backoff; the context still wins over the loop.</td>
+                </tr>
+                <tr>
+                  <td>Deadline(d)</td>
+                  <td>Fails the scope after d, cancelling every child it opened.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section style="margin-top: var(--s-8)" aria-labelledby="timeline-title">
+          <div class="section-head">
+            <h2 class="section-head__title" id="timeline-title">Development timeline</h2>
+            <span class="section-head__aside">Repository activity and creator updates</span>
+          </div>
+          <ol class="timeline" reversed>
+            <li class="timeline__item timeline__item--origin-github">
+              <span class="timeline__rail" aria-hidden="true"></span>
+              <span class="timeline__dot" aria-hidden="true"></span>
+              <span class="timeline__date"><time datetime="2026-11-21">21 Nov 2026</time></span>
+              <div class="timeline__entry">
+                <p class="timeline__kind">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M3 8.5 6.5 12 13 4" />
+                  </svg>
+                  Repository release
+                </p>
+                <h3 class="timeline__title">Loam 1.2.0 — deadline propagation</h3>
+                <p class="timeline__body">
+                  A deadline set on a parent scope now applies to every scope opened after it,
+                  including ones opened by retry paths. Fixes the rare case where a retry
+                  loop outlived the deadline it was created under.
+                </p>
+              </div>
+            </li>
+
+            <li class="timeline__item timeline__item--origin-creator">
+              <span class="timeline__rail" aria-hidden="true"></span>
+              <span class="timeline__dot" aria-hidden="true"></span>
+              <span class="timeline__date"><time datetime="2026-11-04">4 Nov 2026</time></span>
+              <div class="timeline__entry">
+                <p class="timeline__kind">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M2.5 13.5l9-9M10.5 2.5H14V6" />
+                  </svg>
+                  Development log
+                </p>
+                <h3 class="timeline__title">The doc comment is the feature</h3>
+                <p class="timeline__body">
+                  Issues asking how scopes relate to WaitGroup dropped 80% when godoc grew a
+                  two-paragraph answer with a cancellation picture. The code did not change;
+                  the explanation did.
+                </p>
+              </div>
+            </li>
+
+            <li class="timeline__item timeline__item--origin-github">
+              <span class="timeline__rail" aria-hidden="true"></span>
+              <span class="timeline__dot" aria-hidden="true"></span>
+              <span class="timeline__date"><time datetime="2026-10-17">17 Oct 2026</time></span>
+              <div class="timeline__entry">
+                <p class="timeline__kind">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M2 4h12M2 8h8M2 12h5" />
+                  </svg>
+                  Changelog updated
+                </p>
+                <h3 class="timeline__title">v1.1.0 changelog added</h3>
+                <p class="timeline__body">
+                  Records the CancelBehaviour rename from Cancel, and the dropped dependency
+                  on the internal sync pool.
+                </p>
+              </div>
+            </li>
+
+            <li class="timeline__item timeline__item--origin-creator">
+              <span class="timeline__rail" aria-hidden="true"></span>
+              <span class="timeline__dot" aria-hidden="true"></span>
+              <span class="timeline__date"><time datetime="2026-09-12">12 Sep 2026</time></span>
+              <div class="timeline__entry">
+                <p class="timeline__kind">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <circle cx="8" cy="8" r="6" />
+                    <path d="M8 4.5V8l2.5 1.8" />
+                  </svg>
+                  Milestone
+                </p>
+                <h3 class="timeline__title">First service cut over in production</h3>
+                <p class="timeline__body">
+                  A news crawler with 40 goroutines per host moved to scopes and shed a
+                  custom WaitGroup wrapper, two mutexes, and a panic-recovery tail. The
+                  before and after read side by side in the repo history.
+                </p>
+              </div>
+            </li>
+
+            <li class="timeline__item timeline__item--origin-creator">
+              <span class="timeline__rail" aria-hidden="true"></span>
+              <span class="timeline__dot" aria-hidden="true"></span>
+              <span class="timeline__date"><time datetime="2026-08-03">3 Aug 2026</time></span>
+              <div class="timeline__entry">
+                <p class="timeline__kind">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M2.5 13.5l9-9M10.5 2.5H14V6" />
+                  </svg>
+                  Development log
+                </p>
+                <h3 class="timeline__title">Why Loam stays one file</h3>
+                <p class="timeline__body">
+                  The scope tree, the retries, and the deadline checks all touch the same two
+                  fields. Split across files, the rules spread; kept together, the whole
+                  contract fits on one screen and reads like the type it answers to.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- @@partial:subscribe-form -->
+
+  <section class="container creator" aria-labelledby="creator-title">
+    <div class="section-head">
+      <h2 class="section-head__title" id="creator-title">Made by</h2>
+    </div>
+    <div class="creator__card">
+      <svg class="creator__avatar" viewBox="0 0 52 52" role="img" aria-label="Avatar placeholder: TH">
+        <rect width="52" height="52" rx="26" fill="var(--accent-soft)" />
+        <text x="26" y="32" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="var(--accent)">TH</text>
+      </svg>
+      <div>
+        <p class="creator__name">Tomas Hallström</p>
+        <p class="creator__handle">@hallstrom</p>
+      </div>
+      <p class="creator__bio">
+        Writes Go for systems that stay up, and teaches the concurrency rules the language
+        leaves unwritten. Loam came out of years of the same WaitGroup bug. Fictional example
+        creator — the real page belongs to a real person.
+      </p>
+    </div>
+  </section>
+
+  <section class="container discussion" aria-labelledby="discussion-title">
+    <div class="section-head">
+      <h2 class="section-head__title" id="discussion-title">Discussion</h2>
+      <span class="section-head__aside">opens with accounts at launch</span>
+    </div>
+    <p class="discussion__empty">
+      No comments yet. Guild accounts open after the validation pilot, so there is nothing
+      to reply to here yet.
+    </p>
+  </section>
+</main>
+
+<!-- @@partial:footer -->
+
+<script src="/scripts/site.js" defer></script>
+</body>
+</html>

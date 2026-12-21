@@ -16,7 +16,7 @@ const HEIGHT = 630;
 
 const PROJECTS = JSON.parse(await readFile(path.join(root, 'src/og/projects.json'), 'utf8'));
 
-function motif(motif, accent) {
+function motif(motif) {
   if (motif === 'terminal') {
     return `
       <div class="motif motif--terminal" aria-hidden="true">
@@ -204,7 +204,7 @@ function htmlFor(project) {
     <p class="tagline">${project.tagline}</p>
   </div>
   <div class="rail">
-    ${motif(project.motif, accent)}
+    ${motif(project.motif)}
     <div class="brandline">
       <span>guild · project history, made public</span>
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">

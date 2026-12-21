@@ -19,6 +19,7 @@ export default [
         URLSearchParams: 'readonly',
         matchMedia: 'readonly',
         localStorage: 'readonly',
+        getComputedStyle: 'readonly',
       },
     },
     rules: {

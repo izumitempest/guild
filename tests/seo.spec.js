@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { PAGES } from './helpers.js';
+import { PAGES, PROJECTS, PROJECT_PAGES } from './helpers.js';
 
 for (const path of PAGES) {
   test(`${path} stays unindexed until the launch window`, async ({ page }) => {
@@ -13,14 +13,29 @@ for (const path of PAGES) {
   });
 }
 
-test('open graph metadata is complete on the Ferroline page', async ({ page }) => {
-  await page.goto('/projects/ferroline/');
-  const meta = (property) => page.locator(`meta[property="${property}"]`).getAttribute('content');
+test('open graph metadata is complete on every project page', async ({ page }) => {
+  for (const path of PROJECT_PAGES) {
+    const slug = path.replace(/^\/projects\//, '').replace(/\/$/, '');
+    const meta = (property) => page.locator(`meta[property="${property}"]`).getAttribute('content');
 
-  expect(await meta('og:title')).toBe('Ferroline — stacked diff review in the terminal');
-  expect(await meta('og:type')).toBe('website');
-  expect(await meta('og:site_name')).toBe('Guild');
-  expect(await meta('og:url')).toBe('https://guild.pages.dev/projects/ferroline/');
+    await page.goto(path);
+    expect(await meta('og:title'), path).toBe(PROJECTS[slug].og);
+    expect(await meta('og:type')).toBe('website');
+    expect(await meta('og:site_name')).toBe('Guild');
+    expect(await meta('og:url')).toBe(`https://guild.pages.dev${path}`);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      `https://guild.pages.dev/assets/og/${slug}.png`,
+    );
+    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute(
+      'content',
+      '1200',
+    );
+    await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute(
+      'content',
+      '630',
+    );
+  }
 });
 
 test('staging build ships the noindex response header config', async () => {

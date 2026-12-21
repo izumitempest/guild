@@ -321,6 +321,7 @@
   overflow-x: auto;
   white-space: pre;
   tab-size: 2;
+  margin: 0;
 }
 
 .codeblock .c-kw {

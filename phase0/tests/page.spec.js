@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { PAGES, WIDTHS, sampleProjects } from './helpers.js';
+import { DOCUMENT_PATHS, PAGES, WIDTHS, sampleProjects } from './helpers.js';
 
 for (const path of PAGES) {
   for (const [device, width] of Object.entries(WIDTHS)) {
@@ -17,7 +17,14 @@ for (const path of PAGES) {
 
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('h1')).toBeVisible();
-      await expect(page.locator('.sample-banner')).toBeVisible();
+      // Sample pages carry the sample banner; real pages carry a pre-launch banner.
+      if (path === '/' || path.startsWith('/projects/')) {
+        await expect(page.locator('.sample-banner')).toBeVisible();
+        await expect(page.locator('.prelaunch-banner')).toHaveCount(0);
+      } else {
+        await expect(page.locator('.prelaunch-banner')).toBeVisible();
+        await expect(page.locator('.sample-banner')).toHaveCount(0);
+      }
       await expect(page.locator('header.masthead')).toBeVisible();
       await expect(page.locator('footer.site-footer')).toBeVisible();
 
@@ -135,4 +142,30 @@ test('text that comes from data is never rendered as markup', async ({ page }) =
   // No sample project carries markup, so the page must not contain injected elements.
   await expect(page.locator('main script')).toHaveCount(0);
   await expect(page.locator('main h1')).toHaveText('Ferroline');
+});
+
+test('every page links to the privacy and subscription notices in its footer', async ({ page }) => {
+  for (const path of PAGES) {
+    await page.goto(path);
+    const footer = page.locator('footer.site-footer');
+    await expect(footer.locator('a[href="/privacy/"]'), path).toHaveText('Privacy');
+    await expect(footer.locator('a[href="/subscriptions/"]'), path).toContainText('Email');
+  }
+});
+
+test('the notices are real pages that say they are drafts', async ({ page }) => {
+  for (const path of DOCUMENT_PATHS) {
+    const response = await page.goto(path);
+    expect(response?.ok(), `${path} status ${response?.status()}`).toBe(true);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('.doc__status')).toContainText('This is a draft');
+    // Facts that are not decided yet are marked in the text, not invented.
+    const marked = await page.locator('.doc__body em', { hasText: 'to be confirmed' }).count();
+    expect(marked, `${path} should mark undecided facts`).toBeGreaterThan(0);
+  }
+});
+
+test('the email form points readers at the subscription notice', async ({ page }) => {
+  await page.goto('/projects/ferroline/');
+  await expect(page.locator('.subscribe__hint a')).toHaveAttribute('href', '/subscriptions/');
 });

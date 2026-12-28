@@ -14,6 +14,9 @@ export function sampleProjects() {
 
 export const PROJECT_PATHS = sampleProjects().map((project) => `/projects/${project.slug}/`);
 
-export const PAGES = ['/', ...PROJECT_PATHS];
+/** Real (non-sample) pages. */
+export const DOCUMENT_PATHS = ['/privacy/', '/subscriptions/'];
+
+export const PAGES = ['/', ...PROJECT_PATHS, ...DOCUMENT_PATHS];
 
 export const WIDTHS = { mobile: 390, tablet: 820, desktop: 1440 };

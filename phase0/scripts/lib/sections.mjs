@@ -395,7 +395,8 @@ export function subscribe(project, { subscribeEndpoint = null } = {}) {
       </form>
       <p class="subscribe__hint" role="note">
         Email following is not connected in this build yet. The form will work once the email
-        provider is set up.
+        provider is set up. Read how it will work in the
+        <a href="/subscriptions/">email subscription notice</a>.
       </p>
     </section>`;
   }

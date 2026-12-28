@@ -1,0 +1,101 @@
+/* Standalone documents: privacy notice, email subscription notice */
+
+.doc {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: var(--s-8) 0 var(--s-6);
+}
+
+.doc__head {
+  padding-bottom: var(--s-6);
+  margin-bottom: var(--s-6);
+  border-bottom: 1px solid var(--line);
+}
+
+.doc__kicker {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--text-faint);
+  margin-bottom: var(--s-4);
+}
+
+.doc__kicker .sep {
+  margin: 0 var(--s-2);
+  color: var(--line-strong);
+}
+
+.doc__head h1 {
+  font-size: var(--step-4);
+  font-variation-settings: 'opsz' 100;
+  margin-bottom: var(--s-4);
+}
+
+.doc__body {
+  max-width: none;
+}
+
+.doc__body h2 {
+  font-size: var(--step-3);
+  margin-top: var(--s-7);
+  margin-bottom: var(--s-3);
+}
+
+.doc__body h3 {
+  font-size: var(--step-2);
+  margin-top: var(--s-5);
+  margin-bottom: var(--s-2);
+}
+
+.doc__body ul,
+.doc__body ol {
+  padding-left: 1.4rem;
+  display: grid;
+  gap: var(--s-2);
+  color: var(--text-dim);
+}
+
+.doc__body li::marker {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: var(--step-0);
+}
+
+.doc__body em {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+/* Visible callout for the draft status */
+.doc__status {
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--banner-line);
+  border-radius: var(--radius);
+  background: var(--banner-bg);
+  color: var(--banner-text);
+  font-size: var(--step-0);
+}
+
+.doc__status em {
+  color: inherit;
+}
+
+/* Neutral banner for real (non-sample) pages on the pre-launch site */
+.prelaunch-banner {
+  padding: var(--s-3) 0;
+  background: var(--bg-raised-2);
+  border-bottom: 1px solid var(--line);
+  color: var(--text-dim);
+  font-size: var(--step-0);
+  line-height: 1.5;
+}
+
+.prelaunch-banner strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.prelaunch-banner .container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+}

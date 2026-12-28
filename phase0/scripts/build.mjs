@@ -15,7 +15,7 @@
  *   SUBSCRIBE_ENDPOINT  not supported yet. Set it and the build refuses, because
  *                       the provider integration does not exist (open question Q1).
  */
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,7 +29,29 @@ const DIST = path.join(ROOT, 'dist');
 const SITE_URL = (process.env.SITE_URL ?? 'https://guild.example').replace(/\/+$/, '');
 const SUBSCRIBE_ENDPOINT = process.env.SUBSCRIBE_ENDPOINT ?? null;
 
-const CSS_ORDER = ['tokens.css', 'base.css', 'components.css', 'project.css', 'index.css'];
+const CSS_ORDER = [
+  'tokens.css',
+  'base.css',
+  'components.css',
+  'project.css',
+  'index.css',
+  'document.css',
+];
+
+/* Standalone pages in templates/pages. Every file there must have an entry
+   here so it gets a real title and description. */
+const DOCUMENTS = {
+  privacy: {
+    title: 'Privacy notice — Guild',
+    description:
+      'What this pre-launch Guild site does with information when you visit it or follow a project by email.',
+  },
+  subscriptions: {
+    title: 'Following a project by email — Guild',
+    description:
+      'How email following works on Guild: confirmation first, no account needed, unsubscribe in one click.',
+  },
+};
 
 async function read(rel) {
   return readFile(path.join(ROOT, rel), 'utf8');
@@ -76,7 +98,32 @@ function pageTokens(project) {
   };
 }
 
-async function buildPages(projects, pageTemplate, indexTemplate) {
+/** Wrap each templates/pages/*.html in the document shell. */
+async function buildDocuments(documentTemplate) {
+  const pagesDir = path.join(ROOT, 'templates', 'pages');
+  const names = (await readdir(pagesDir))
+    .filter((name) => name.endsWith('.html'))
+    .map((name) => name.replace(/\.html$/, ''))
+    .sort();
+
+  let built = 0;
+  for (const name of names) {
+    const meta = DOCUMENTS[name];
+    if (!meta) {
+      throw new Error(`templates/pages/${name}.html has no entry in DOCUMENTS in build.mjs`);
+    }
+    const body = await readFile(path.join(pagesDir, `${name}.html`), 'utf8');
+    let html = fillSections(documentTemplate, { page: body }, name);
+    html = fillTokens(html, { ...meta, canonical: `${SITE_URL}/${name}/` }, name);
+    const outDir = path.join(DIST, name);
+    await mkdir(outDir, { recursive: true });
+    await writeFile(path.join(outDir, 'index.html'), html);
+    built += 1;
+  }
+  return built;
+}
+
+async function buildPages(projects, pageTemplate, indexTemplate, documentTemplate) {
   let built = 0;
 
   for (const project of projects) {
@@ -88,6 +135,8 @@ async function buildPages(projects, pageTemplate, indexTemplate) {
     await writeFile(path.join(outDir, 'index.html'), html);
     built += 1;
   }
+
+  built += await buildDocuments(documentTemplate);
 
   let index = fillSections(indexTemplate, { projects: projectIndex(projects) }, 'index');
   index = fillTokens(index, { site_url: SITE_URL }, 'index');
@@ -112,9 +161,10 @@ async function main() {
   }
 
   const projects = await loadProjects(path.join(ROOT, 'data', 'projects'));
-  const [pageTemplate, indexTemplate] = await Promise.all([
+  const [pageTemplate, indexTemplate, documentTemplate] = await Promise.all([
     read('templates/page.html'),
     read('templates/index.html'),
+    read('templates/document.html'),
   ]);
 
   await rm(DIST, { recursive: true, force: true });
@@ -124,7 +174,7 @@ async function main() {
   // in dist/assets/ next to them and refers to them as fonts/<file>.
   await cp(path.join(ROOT, 'assets'), path.join(DIST, 'assets'), { recursive: true });
   await buildCss();
-  const pages = await buildPages(projects, pageTemplate, indexTemplate);
+  const pages = await buildPages(projects, pageTemplate, indexTemplate, documentTemplate);
 
   // Every Phase 0 page uses sample data, so every page stays out of search
   // indexes. This is removed only when real project pages replace the samples.

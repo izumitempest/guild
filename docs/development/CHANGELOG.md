@@ -40,6 +40,13 @@ in `decisions/`.
 - Unit test that every project has a correctly sized preview card (25 unit
   tests in total).
 - CI: two steps that run the restarted site's unit and browser tests.
+- Five sample projects and preview cards: commit `a76c021`.
+- Privacy notice and email subscription notice pages (`/privacy/`,
+  `/subscriptions/`) as marked drafts with undecided facts shown as "to be
+  confirmed". Linked from every footer and from the email form. Log:
+  `logs/2026-12-28-privacy-and-subscription-notices.md`.
+- Build now renders standalone pages from `templates/pages/` through a
+  document shell, and refuses a page that has no title entry.
 
 ### Changed
 
@@ -57,6 +64,8 @@ in `decisions/`.
 
 - Impossible calendar dates such as 2026-02-30 were accepted by the date
   parser; now rejected. Caught by a unit test.
+- Visible space before punctuation in the notices, caused by the code
+  formatter reflowing inline phrases; fixed and the prose block protected.
 - Dates on the page were printed without the year; now included.
 - Timeline text rendered in the narrow marker column on mobile; fixed.
 

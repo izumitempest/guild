@@ -47,6 +47,9 @@ in `decisions/`.
   `logs/2026-12-28-privacy-and-subscription-notices.md`.
 - Build now renders standalone pages from `templates/pages/` through a
   document shell, and refuses a page that has no title entry.
+- Privacy and subscription notices: commit `69fea73`.
+- Phase 0 documents in `docs/phase-0/`: creator interview questions, measurement
+  worksheet, hosting and launch checklist. Log: `logs/2026-12-28-phase-0-documents.md`.
 
 ### Changed
 
@@ -75,3 +78,6 @@ in `decisions/`.
   a placeholder address and four Phase 0 deliverables that were never created.
 - K5 (font licence text missing) closed: licence files added under
   `phase0/assets/fonts`.
+- K4 (four Phase 0 deliverables missing) closed as a tracking issue: all eight
+  deliverables now exist in some form. What is still missing is tracked in
+  `CURRENT-STATE.md` and the hosting and launch checklist.

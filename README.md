@@ -18,12 +18,13 @@ in [`docs/development/`](docs/development/).
 
 ## Repository layout
 
-| Path                         | Contents                                                                            |
-| ---------------------------- | ----------------------------------------------------------------------------------- |
-| `docs/product-spec.md`       | The complete Guild product specification (source of truth)                          |
-| `docs/development/`          | Development log: current state, changelog, decisions, open questions, known issues  |
-| `phase0/`                    | The restarted Phase 0 site: project data, templates, styles, build script and tests |
-| `src/`, `scripts/`, `tests/` | The first Phase 0 attempt. Kept unchanged until it is retired (see decision 0001)   |
+| Path                         | Contents                                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------------------- |
+| `docs/product-spec.md`       | The complete Guild product specification (source of truth)                               |
+| `docs/phase-0/`              | Phase 0 guides: interview questions, measurement worksheet, hosting and launch checklist |
+| `docs/development/`          | Development log: current state, changelog, decisions, open questions, known issues       |
+| `phase0/`                    | The restarted Phase 0 site: project data, templates, styles, build script and tests      |
+| `src/`, `scripts/`, `tests/` | The first Phase 0 attempt. Kept unchanged until it is retired (see decision 0001)        |
 
 ## Requirements
 

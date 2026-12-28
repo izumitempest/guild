@@ -35,7 +35,7 @@ Format: ID, what is wrong, where, evidence, why it is open, what closes it.
 - **Closed**: `README.md` was rewritten on 2026-12-28 to describe the
   development log, the restarted site and the first attempt accurately.
 
-## K4. Four of the eight Phase 0 deliverables are missing
+## K4. Four of the eight Phase 0 deliverables are missing (CLOSED 2026-12-28)
 
 - **Where**: first Phase 0 attempt.
 - **What**: Spec §30.2 lists eight deliverables. Present: five pages, five
@@ -43,7 +43,10 @@ Format: ID, what is wrong, where, evidence, why it is open, what closes it.
   Missing: privacy and subscription notices, creator interview questions, the
   measurement worksheet, the hosting and launch checklist. The double opt-in
   flow is unverified (K1).
-- **Why open**: This is the Phase 0 work itself.
+- **Closed**: the notices, interview questions, measurement worksheet and
+  launch checklist were written on 2026-12-28. The email flow (deliverables 3
+  and 4) still does not work; that is tracked as K1 and K2 and in
+  `CURRENT-STATE.md`.
 
 ## K5. Font licence text is not shipped with the font files (CLOSED 2026-12-28)
 

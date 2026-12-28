@@ -65,6 +65,18 @@ owner's publication state stays Draft/Published, and a separate
 project and why. The alternative is more values in `publication_status`, which
 mixes owner intent with system action.
 
+### Q6. Which privacy-respecting analytics tool does Phase 0 use?
+
+Status: `open`
+
+Spec §30.5 requires tracking page visits, estimated unique visitors and
+referral sources for the five pages. Spec §15.3 rules out invasive
+cross-site tracking. The first attempt's verification document mentions
+Plausible, but nothing was configured. The choice decides what the privacy
+notice says about visit counting and how the measurement worksheet is filled
+in. Working requirement: no cookies, no cross-site tracking, no raw IP
+addresses kept.
+
 ## Interpretations we are working with
 
 These are not conflicts. They are places where the spec could be read more than

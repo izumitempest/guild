@@ -173,4 +173,4 @@ checked at desktop, tablet and mobile widths.
 
 ## Commits
 
-- This log and the logging structure: see `CHANGELOG.md` for the hash.
+- `2bc3069` docs: add development log structure and record the project restart

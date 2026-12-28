@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-project="{{slug}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#14110e" />
+    <link
+      rel="preload"
+      href="/assets/fonts/fraunces-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <link rel="canonical" href="{{canonical}}" />
+    <meta property="og:site_name" content="Guild" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="{{og_title}}" />
+    <meta property="og:description" content="{{og_description}}" />
+    <meta property="og:url" content="{{canonical}}" />
+    <meta property="og:image" content="{{og_image}}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      :root {
+        --project-accent: {{accent}};
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <p class="sample-banner" role="note">
+      <span class="container">
+        <strong>Sample page.</strong>
+        <span>
+          {{name}} is a fictional project made to test Guild's design. Every name, number and date
+          on this page is a placeholder.
+        </span>
+      </span>
+    </p>
+
+    <header class="masthead">
+      <div class="container masthead__inner">
+        <a class="brand" href="/" aria-label="Guild, all projects">
+          <svg class="brand__mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M3.5 21V11.5C3.5 7.36 6.6 4 10.5 4h3c3.9 0 7 3.36 7 7.5V21"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="square"
+            />
+            <path d="M7.5 21v-8M16.5 21v-8M7.5 13h9" stroke="currentColor" stroke-width="1.7" />
+            <path d="M3.5 21h17" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" />
+          </svg>
+          <span class="brand__name">Guild</span>
+          <span class="brand__tag">project history, made public</span>
+        </a>
+        <nav class="masthead__nav" aria-label="Site">
+          <a class="btn btn--ghost btn--small" href="/">All projects</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- @@section:hero -->
+      <!-- @@section:pulse -->
+
+      <div class="container layout">
+        <div class="layout__main">
+          <!-- @@section:overview -->
+          <!-- @@section:timeline -->
+        </div>
+        <div class="layout__aside">
+          <!-- @@section:repository -->
+          <!-- @@section:release -->
+          <!-- @@section:creator -->
+        </div>
+      </div>
+
+      <!-- @@section:subscribe -->
+      <!-- @@section:discussion -->
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <p>© 2026 Guild. Phase 0 validation build. Sample pages, not real projects.</p>
+        <nav aria-label="Footer">
+          <a href="/">All projects</a>
+          <a href="https://github.com/izumitempest/guild" rel="noopener">Source</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -2,7 +2,13 @@ import js from '@eslint/js';
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**', 'playwright-report/**', 'test-results/**'],
+    ignores: [
+      'dist/**',
+      'phase0/dist/**',
+      'node_modules/**',
+      'playwright-report/**',
+      'test-results/**',
+    ],
   },
   js.configs.recommended,
   {
@@ -20,6 +26,7 @@ export default [
         matchMedia: 'readonly',
         localStorage: 'readonly',
         getComputedStyle: 'readonly',
+        URL: 'readonly',
       },
     },
     rules: {
@@ -28,7 +35,7 @@ export default [
   },
   {
     // Playwright evaluate() callbacks execute in the browser, not Node.
-    files: ['tests/**/*.js'],
+    files: ['tests/**/*.js', 'phase0/tests/**/*.js'],
     languageOptions: {
       globals: {
         document: 'readonly',

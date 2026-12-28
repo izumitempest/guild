@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guild — a public home for every software project</title>
+    <meta
+      name="description"
+      content="Guild gives every software project a permanent public page: its identity, development history, release activity and an audience. Phase 0 validation build."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#14110e" />
+    <link
+      rel="preload"
+      href="/assets/fonts/fraunces-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <link rel="canonical" href="{{site_url}}/" />
+    <meta property="og:site_name" content="Guild" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Guild — a public home for every software project" />
+    <meta
+      property="og:description"
+      content="Identity, development history and release activity for each project, in one public page."
+    />
+    <meta property="og:url" content="{{site_url}}/" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <p class="sample-banner" role="note">
+      <span class="container">
+        <strong>Sample pages.</strong>
+        <span>
+          Every project listed here is fictional and exists only to test Guild's design. Real
+          projects replace them when the pilot starts.
+        </span>
+      </span>
+    </p>
+
+    <header class="masthead">
+      <div class="container masthead__inner">
+        <a class="brand" href="/" aria-label="Guild, all projects">
+          <svg class="brand__mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M3.5 21V11.5C3.5 7.36 6.6 4 10.5 4h3c3.9 0 7 3.36 7 7.5V21"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="square"
+            />
+            <path d="M7.5 21v-8M16.5 21v-8M7.5 13h9" stroke="currentColor" stroke-width="1.7" />
+            <path d="M3.5 21h17" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" />
+          </svg>
+          <span class="brand__name">Guild</span>
+          <span class="brand__tag">project history, made public</span>
+        </a>
+      </div>
+    </header>
+
+    <main id="main">
+      <header class="container index-lede">
+        <h1 class="display">Projects, with provenance.</h1>
+        <p class="lede">
+          Guild is a public home for each software project: what it is, how it is built, what
+          shipped last, and who is behind it. Written by the creator, kept current from the
+          repository.
+        </p>
+      </header>
+
+      <!-- @@section:projects -->
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <p>© 2026 Guild. Phase 0 validation build. Sample pages, not real projects.</p>
+        <nav aria-label="Footer">
+          <a href="https://github.com/izumitempest/guild" rel="noopener">Source</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

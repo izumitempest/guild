@@ -2,7 +2,7 @@
   "name": "guild-phase-0",
   "version": "0.1.0",
   "private": true,
-  "description": "Guild Phase 0 — static validation site for the project-first social platform",
+  "description": "Guild Phase 0 \u2014 static validation site for the project-first social platform",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -11,11 +11,14 @@
     "build": "node scripts/build.mjs",
     "build:og": "node scripts/render-og.mjs",
     "serve": "python3 -m http.server 4173 --directory dist",
-    "lint": "eslint . && stylelint \"src/styles/**/*.css\" && prettier --check .",
+    "lint": "eslint . && stylelint \"src/styles/**/*.css\" \"phase0/styles/**/*.css\" && prettier --check .",
     "format": "prettier --write .",
     "validate:html": "html-validate \"dist/**/*.html\"",
     "test": "npm run build && playwright test",
-    "test:headed": "npm run build && playwright test --headed"
+    "test:headed": "npm run build && playwright test --headed",
+    "build:p0": "node phase0/scripts/build.mjs",
+    "test:unit:p0": "node --test \"phase0/tests/unit/*.test.mjs\"",
+    "test:p0": "npm run build:p0 && npx playwright test --config phase0/playwright.config.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.1",

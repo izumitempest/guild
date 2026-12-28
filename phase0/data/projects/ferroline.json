@@ -1,0 +1,114 @@
+{
+  "slug": "ferroline",
+  "sample": true,
+  "name": "Ferroline",
+  "tagline": "Stacked diffs, reviewed in the terminal.",
+  "description": [
+    "A stacked diff is one change, cut into commits that lean on each other. Reviewing it means moving up and down the stack without losing your place, which is where browser tabs and editor panes fall over. Ferroline reads the stack from git and gives it a single screen: commits in order, diffs inside, notes attached to the commit they belong to.",
+    "It does not replace GitHub, CI or your editor. It is the surface you open when a stack needs a careful read, and it is scriptable: notes and verdicts exit as JSON for the checks you already run."
+  ],
+  "capabilities": [
+    "Walk a stack of any size with the keyboard and keep your place",
+    "Attach notes to the exact commit or hunk they are about",
+    "Approve, request changes or defer each commit independently",
+    "Export notes and verdicts as JSON for existing CI checks"
+  ],
+  "category": "Developer tools",
+  "status": "in_development",
+  "tags": ["Rust", "TUI", "Git", "Code review"],
+  "accent": "#8fd4b2",
+  "website_url": null,
+  "documentation_url": null,
+  "created_on": "2026-03-14",
+  "published_on": "2026-11-12",
+  "as_of": "2026-12-28",
+  "creator": {
+    "name": "Sample creator",
+    "bio": "This is a placeholder for the project owner. A real page shows the creator's name, bio and other projects."
+  },
+  "repository": {
+    "owner": "sample-owner",
+    "name": "ferroline",
+    "url": "https://github.com/sample-owner/ferroline",
+    "primary_language": "Rust",
+    "languages": [
+      { "name": "Rust", "percent": 94.1 },
+      { "name": "Go", "percent": 4.2 },
+      { "name": "Shell", "percent": 1.7 }
+    ],
+    "stars": 812,
+    "forks": 41,
+    "contributors": 9,
+    "archived": false,
+    "last_synced_on": "2026-12-28",
+    "last_activity_on": "2026-12-14"
+  },
+  "releases": [
+    {
+      "version": "0.7.0",
+      "name": "Annotate",
+      "published_on": "2026-10-19",
+      "url": "https://github.com/sample-owner/ferroline/releases/tag/v0.7.0",
+      "notes": [
+        "Notes live inside the session and export with verdicts",
+        "Single-level undo for notes",
+        "Faster first paint on stacks over 20 commits",
+        "Rename-only diffs are handled"
+      ]
+    },
+    {
+      "version": "0.6.2",
+      "name": null,
+      "published_on": "2026-09-02",
+      "url": "https://github.com/sample-owner/ferroline/releases/tag/v0.6.2",
+      "notes": ["Fixed a crash on empty diffs", "Worktrees outside the repository root are found"]
+    }
+  ],
+  "timeline": [
+    {
+      "kind": "activity",
+      "date": "2026-12-14",
+      "title": "Repository activity",
+      "days": 7,
+      "commits": 23,
+      "contributors": 2
+    },
+    {
+      "kind": "dev_log",
+      "date": "2026-11-02",
+      "title": "Triage is the feature",
+      "excerpt": "I stopped adding commands for three weeks and built review triage instead. The stack view now picks up where the last review stopped, so an abandoned half-read stack opens on the commit you left rather than at the top."
+    },
+    {
+      "kind": "release",
+      "date": "2026-10-19",
+      "version": "0.7.0",
+      "title": "Annotate",
+      "excerpt": "Notes live inside the session and export with verdicts. Also: single-level undo for notes, a faster first paint on stacks above 20 commits, and the end of unhandled diff for rename-only changes.",
+      "url": "https://github.com/sample-owner/ferroline/releases/tag/v0.7.0"
+    },
+    {
+      "kind": "changelog",
+      "date": "2026-10-05",
+      "title": "Changelog for 0.7.0 added",
+      "excerpt": "Covers the annotation layer, the notes export format, and two fixes found in use on the largest internal stack.",
+      "url": "https://github.com/sample-owner/ferroline/blob/main/CHANGELOG.md"
+    },
+    {
+      "kind": "milestone",
+      "date": "2026-09-14",
+      "title": "Stacked review works end to end",
+      "excerpt": "The first stack a user reviewed with only Ferroline open: walk six commits, leave two notes, approve, exit. Two weeks of trial runs in an editor produced the awkward bits that are now gone."
+    },
+    {
+      "kind": "dev_log",
+      "date": "2026-08-28",
+      "title": "Why the diff renderer was rewritten",
+      "excerpt": "The old renderer diffed text line by line and moved struct changes badly. The new one treats each hunk as an annotation target, which is what made notes-on-commit mechanics possible at all."
+    }
+  ],
+  "screenshots": [
+    { "caption": "Main stack view. A real page shows an actual screenshot here." },
+    { "caption": "Notes attached to a commit. A real page shows an actual screenshot here." }
+  ]
+}

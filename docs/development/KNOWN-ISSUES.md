@@ -45,15 +45,17 @@ Format: ID, what is wrong, where, evidence, why it is open, what closes it.
   flow is unverified (K1).
 - **Why open**: This is the Phase 0 work itself.
 
-## K5. Font licence text is not shipped with the font files
+## K5. Font licence text is not shipped with the font files (CLOSED 2026-12-28)
 
 - **Where**: `src/assets/fonts/*.woff2` on `main`.
 - **What**: Fraunces, Inter and JetBrains Mono are licensed under the SIL Open
   Font License (confirmed from the font name tables). The OFL requires the
   licence to travel with the files. The repo only contains the project's
   proprietary `LICENSE`.
-- **Why open**: Noticed during the restart inspection. Fix belongs with the new
-  design-system task, which carries the fonts over.
+- **Closed**: the restart copies the fonts into `phase0/assets/fonts` together
+  with the three OFL licence files (`OFL-fraunces.txt`, `OFL-inter.txt`,
+  `OFL-jetbrains-mono.txt`). The copy under `src/assets/fonts` on `main` is
+  unchanged.
 
 ## K6. No GitHub push access from the development environment
 

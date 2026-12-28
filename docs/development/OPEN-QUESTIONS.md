@@ -86,6 +86,15 @@ server address may otherwise be blocked. Forwarding is off by default so that
 visitor IPs are not passed on. Turn it on (`BUTTONDOWN_FORWARD_IP=1`) only if
 sign-ups start being refused, and then add a line to the privacy notice.
 
+Checked against Buttondown's API description on 2026-12-29: their sign-up
+"firewall" can refuse a sign-up with the code `ip_address_spammy`. Since 29
+December our endpoint reports such a refusal as "We could not sign you up"
+(a failure on our side, with the code in our log) and never as a problem with
+the visitor's address. If step 3 of the end-to-end test in `email-setup.md`
+(the first real sign-up) ends in "We could not sign you up" and the hosting
+log names `ip_address_spammy`, the account's firewall is refusing sign-ups
+from the hosting address, and that is the moment to consider forwarding.
+
 ### Q8. What should happen when an address that already exists follows a second project?
 
 Status: `open` (needs the account to test)
@@ -97,16 +106,36 @@ unless the request is marked unconfirmed, and the exact behaviour is unclear.
 The default (refuse) stays until steps 7 and 10 of the end-to-end test in
 `docs/phase-0/email-setup.md` have been run.
 
+Checked against Buttondown's API description on 2026-12-29: with `add`, an
+address that had unsubscribed is subscribed again as a regular subscriber
+unless the request also sends `type: "unactivated"`. Our endpoint does not
+send that field, so `BUTTONDOWN_COLLISION=add` must stay off: with it on, a
+person who unsubscribed could be signed up again by filling in a second form.
+The option is kept in the code but the setup guide says not to use it.
+
 ### Q9. Where is creator material stored, given that the repository is public?
 
 Status: `open` (decided by nobody yet; needed before the first real page)
 
 The GitHub repository can be read without logging in (checked on
-2026-12-28). A page is built from a data file and screenshots kept in the
-repository, so a creator's material would be public from the first commit and
-would stay in the history after a removal. Options: make the repository
-private; keep the site's data in a separate private repository; or tell
-creators that the site is built in public and record their agreement.
+2026-12-28 and again on 2026-12-29). A page is built from a data file and
+screenshots kept in the repository, so a creator's material would be public
+from the first commit and would stay in the history after a removal. Options:
+make the repository private; keep the site's data in a separate private
+repository; or tell creators that the site is built in public and record
+their agreement.
+
+**Recommendation (2026-12-29): make the repository private before any creator
+is approached.** It is one setting, it takes effect before any creator
+material exists, and it also stops publishing the specification, the
+development logs and the personal name and email address in the commit
+history of `main`. The options and their costs are set out in
+`docs/phase-0/creator-content-and-repository.md`. Nothing has been changed:
+the visibility is the product owner's decision. Whatever is decided, three
+rules apply: permission records and correspondence with creators are never
+committed; a creator's page is published only after the creator approved the
+draft in writing; and creators are told that anyone with the address of the
+page can read it.
 
 ### Q10. How is the restarted site deployed for the launch: by Wrangler, or by a GitHub-connected Pages project?
 

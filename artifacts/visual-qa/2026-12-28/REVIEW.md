@@ -4,9 +4,49 @@ Review of the restarted Phase 0 site: the home page, the five sample project
 pages, the privacy notice, the email subscription notice, the email form's
 states, and one stress fixture that is not part of the site.
 
-**Result: pass on every page and state after the fixes listed below.** Nothing
-found in this review is still open. The limits of the review are listed at the
-end; read them before treating "pass" as more than it is.
+**Result: no layout defect was found on any page or screen size after the
+fixes listed below.** The limits of the review are listed at the end; read them
+before treating that as more than it is. In particular, nobody other than the
+development agent has looked at these pages, and several form states were never
+captured as pictures.
+
+## Second look on 29 December 2026
+
+Before the Phase 0 handover, every file in this folder was opened again and
+looked at, and the whole set was captured a second time from the final code:
+
+- **All 106 images were opened**, most of them on contact sheets that place
+  several images side by side. The size of the copy I looked at, relative to
+  the original: first screens at 1440 and 1280 at 67 %, the other first
+  screens at 100 %; whole pages at 1440 and 1280 at 55 %, at 768 at 50 %, at
+  390 and 360 at 100 %; form states at 100 %. The per-file record is
+  `INVENTORY.md`.
+- **24 files had not been opened on 28 December** and were opened for the first
+  time: the whole pages at 1280 and at 360 of the nine pages, every whole page
+  of the not-found page, and its first screen at 1280. No problem was found in
+  any of them. At 1280 the layout is the one at 1440 with narrower margins. At
+  360 the long names, addresses and tags of the stress fixture wrap inside the
+  column.
+- **Second capture.** All 56 views were captured again with Chromium
+  160.0.8195.19 and compared with the files in this folder after the same
+  palette reduction: 106 of 106 are pixel-identical, every page height is the
+  same, and there was no overflow, console error or failed request
+  (`recheck-2026-12-29.json`). The files in this folder therefore show exactly
+  what the final Phase 0 code renders.
+- **One observation, not changed.** On short pages (the not-found page and the
+  subscription status page) the footer follows the content and the rest of the
+  screen below it stays empty; no page pins its footer to the bottom of the
+  screen. It is the same on both pages. Left as it is and recorded in
+  `KNOWN-ISSUES.md` for the product owner to decide.
+- **Correction to this record.** The first version of this file said the
+  whole pages at 360 were not opened and that the screenshots were "the final
+  captures, taken after the last fix". The first was true on 28 December and
+  is no longer; the second was more than the manifest could show, because the
+  manifest did not record the browser or prove which code produced the images.
+  The second capture above is the evidence for that statement now.
+- On the final code, lint passed, HTML validation passed, 54 unit tests passed
+  and 84 browser tests passed (0 failed, 0 skipped). The 47 unit tests mentioned
+  below were the count on 28 December.
 
 ## How the review was done
 
@@ -32,10 +72,12 @@ end; read them before treating "pass" as more than it is.
 5. After each fix I rebuilt, re-ran the tests, captured everything again, and
    looked at the changed places again.
 
-The screenshots in this folder are the final captures, taken after the last
-fix. Forty of the larger files were converted to a 256-colour palette to keep
-the folder small (15.4 MB down to 8.3 MB). Letter edges in those files can
-differ very slightly from what the browser drew.
+The screenshots in this folder were captured on 28 December in several rounds,
+the last after the last fix. Forty of the larger files were converted to a
+256-colour palette to keep the folder small (15.4 MB down to 8.3 MB). Letter
+edges in those files can differ very slightly from what the browser drew. The
+manifest of 28 December does not record the browser build; the second capture
+on 29 December (above) used Chromium 160.0.8195.19 and matched every image.
 
 ## Viewport sizes
 
@@ -56,45 +98,52 @@ first screen was inspected at both sizes; the whole page at 1440.
 File names follow `<page>-<viewport>-viewport.png` and
 `<page>-<viewport>-full.png`.
 
-| Page                                    | File prefix            | First screen at     | Whole page at            | Result |
-| --------------------------------------- | ---------------------- | ------------------- | ------------------------ | ------ |
-| Home                                    | `home`                 | all five            | 1440, 768, 390           | Pass   |
-| Ferroline (sample, in development)      | `projects-ferroline`   | all five            | 1440, 768, 390           | Pass   |
-| Loam (sample, maintenance)              | `projects-loam`        | all five            | 1440, 768, 390           | Pass   |
-| Mossbank (sample, no development logs)  | `projects-mossbank`    | all five            | 1440, 768, 390           | Pass   |
-| Persimmon (sample, archived repository) | `projects-persimmon`   | all five            | 1440, 768, 390           | Pass   |
-| Tideglass (sample, no repository)       | `projects-tideglass`   | all five            | 1440, 768, 390           | Pass   |
-| Privacy notice                          | `privacy`              | all five            | 1440, 768, 390           | Pass   |
-| Email subscription notice               | `subscriptions`        | all five            | 1440, 768, 390           | Pass   |
-| Stress fixture (test only, see below)   | `projects-stress-test` | all five            | 1440, 768 (reduced), 390 | Pass   |
-| Page not found (added later, see below) | `404`                  | 1440, 768, 390, 360 | not opened separately    | Pass   |
+| Page                                    | File prefix            | First screen at, 28 Dec | Whole page at, 28 Dec    | First screen at, 29 Dec | Whole page at, 29 Dec | Result |
+| --------------------------------------- | ---------------------- | ----------------------- | ------------------------ | ----------------------- | --------------------- | ------ |
+| Home                                    | `home`                 | all five                | 1440, 768, 390           | all five                | all five              | Pass   |
+| Ferroline (sample, in development)      | `projects-ferroline`   | all five                | 1440, 768, 390           | all five                | all five              | Pass   |
+| Loam (sample, maintenance)              | `projects-loam`        | all five                | 1440, 768, 390           | all five                | all five              | Pass   |
+| Mossbank (sample, no development logs)  | `projects-mossbank`    | all five                | 1440, 768, 390           | all five                | all five              | Pass   |
+| Persimmon (sample, archived repository) | `projects-persimmon`   | all five                | 1440, 768, 390           | all five                | all five              | Pass   |
+| Tideglass (sample, no repository)       | `projects-tideglass`   | all five                | 1440, 768, 390           | all five                | all five              | Pass   |
+| Privacy notice                          | `privacy`              | all five                | 1440, 768, 390           | all five                | all five              | Pass   |
+| Email subscription notice               | `subscriptions`        | all five                | 1440, 768, 390           | all five                | all five              | Pass   |
+| Stress fixture (test only, see below)   | `projects-stress-test` | all five                | 1440, 768 (reduced), 390 | all five                | all five              | Pass   |
+| Page not found (added later, see below) | `404`                  | 1440, 768, 390, 360     | none                     | all five                | all five              | Pass   |
 
-The whole pages at 360 were not opened on their own. The 360 first screen of
-every page was opened, and the automated checks below cover the whole page at 360.
+"Pass" means: opened as described, nothing found, and the automated checks
+below passed. On 29 December the whole pages at 1440 and 1280 were looked at
+at 55 % of their size, at 768 at 50 %, at 390 and 360 at 100 %.
 
 States of the email form, all on the Ferroline page:
 
-| State                                 | File                                    | Size     | Result |
-| ------------------------------------- | --------------------------------------- | -------- | ------ |
-| Empty form                            | in every project capture                | all five | Pass   |
-| Success ("Check your inbox")          | `form-success-desktop.png`              | 1440     | Pass   |
-| Address already on the list           | `form-already-subscribed-desktop.png`   | 1440     | Pass   |
-| Too many sign-ups (rate limit)        | `form-rate-limited-desktop.png`         | 1440     | Pass   |
-| Provider failure, form kept for retry | `form-provider-error-desktop.png`       | 1440     | Pass   |
-| Provider failure on a phone           | `form-provider-error-mobile.png`        | 390      | Pass   |
-| Status page without JavaScript        | `status-page-no-javascript-desktop.png` | 1440     | Pass   |
+| State                                 | File                                    | Picture of                       | Viewport | Opened        | Result |
+| ------------------------------------- | --------------------------------------- | -------------------------------- | -------- | ------------- | ------ |
+| Empty form                            | in every project capture                | the page                         | all five | 28 and 29 Dec | Pass   |
+| Success ("Check your inbox")          | `form-success-desktop.png`              | the form box only, 1185 × 395 px | 1440     | 28 and 29 Dec | Pass   |
+| Address already on the list           | `form-already-subscribed-desktop.png`   | the form box only, 1185 × 395 px | 1440     | 28 and 29 Dec | Pass   |
+| Too many sign-ups (rate limit)        | `form-rate-limited-desktop.png`         | the form box only, 1185 × 464 px | 1440     | 28 and 29 Dec | Pass   |
+| Provider failure, form kept for retry | `form-provider-error-desktop.png`       | the form box only, 1185 × 464 px | 1440     | 28 and 29 Dec | Pass   |
+| Provider failure on a phone           | `form-provider-error-mobile.png`        | the form box only, 335 × 816 px  | 390      | 28 and 29 Dec | Pass   |
+| Status page without JavaScript        | `status-page-no-javascript-desktop.png` | the whole screen                 | 1440     | 28 and 29 Dec | Pass   |
 
-The browser's own message for an empty or malformed address is covered by an
-automated test and was not captured as a picture.
+The form states were captured at 1440 and 390 only, and the status page at
+1440 only. These states were never captured as a picture and are covered by
+automated tests only: the browser's own message for an empty or malformed
+address, an address Buttondown refuses, a form posted too quickly, a page that
+did not name its project, email not connected yet, email following paused, and
+a post from another web site. The list with the test names is in
+`INVENTORY.md`.
 
 ### The page for an address that does not exist
 
 The "not found" page was added after the review above, when the site was run
 in Cloudflare's local runtime and an unknown address turned out to return the
-home page with status 200. Its first screens were inspected at 1440, 768, 390
-and 360 px (`404-<viewport>-viewport.png`). The 1280 first screen and the
-whole-page captures were saved but not opened. The automated checks (no
-overflow, no console error, axe with WCAG 2.0 and 2.1 rules) pass for it.
+home page with status 200. On 28 December its first screens were inspected at
+1440, 768, 390 and 360 px; the 1280 first screen and the whole-page captures
+were saved but not opened. All of them were opened on 29 December. The
+automated checks (no overflow, no console error, axe with WCAG 2.0 and 2.1
+rules) pass for it.
 
 `projects-stress-test` is not a sample project and is never built into the
 site. It exists only to check the layout against a very long name, a long
@@ -123,8 +172,9 @@ browser used here, the two differ by the scrollbar's width on every page, which
 would hide an overflow of up to 15 px. A browser test injects a too-wide
 element and checks that the measurement reports it.
 
-On the code at the end of this review: lint passed, HTML validation passed,
-47 unit tests passed, 84 browser tests passed (0 failed, 0 skipped). The
+On the code at the end of 28 December: lint passed, HTML validation passed,
+47 unit tests passed, 84 browser tests passed (0 failed, 0 skipped). On the
+final code, on 29 December: 54 unit tests and 84 browser tests passed. The
 browser tests include an axe accessibility check (WCAG 2.0/2.1 A and AA) on
 every page, with no critical or serious violation allowed.
 
@@ -230,19 +280,32 @@ shown above it.
 - **One colour scheme.** The dark theme only. There is no light theme.
 - **No real email.** The form's success and failure states were produced by a
   stand-in for Buttondown, not by Buttondown.
-- **Reduced images.** Whole-page captures were inspected at 50–55 % of their
-  size and after palette reduction, which is enough to judge layout and
-  spacing but not fine letter rendering.
-- **Whole pages at 360 px** were not opened as images; the automated overflow
-  check and the axe check cover them.
-- **No user testing.** Nobody other than me has looked at these pages. Whether
-  a visitor understands the three facts (existence, activity, participation)
-  or trusts the page is not something a screenshot can show.
+- **Reduced images.** The whole-page captures at 1440, 1280 and 768 were
+  inspected at 50–55 % of their size and after palette reduction, which is
+  enough to judge layout and spacing but not fine letter rendering. The whole
+  pages at 390 and 360 were inspected at full size.
+- **Several images on one sheet.** Most images were looked at on contact
+  sheets, next to other sizes of the same page, not one image on a screen of
+  its own.
+- **Not every state has a picture.** The form states without a screenshot are
+  listed in `INVENTORY.md`; they are covered by automated tests only.
+- **One screen per state.** The form states were captured at 1440 and 390
+  only, and the status page at 1440 only.
+- **No user testing.** Nobody other than the development agent has looked at
+  these pages. Whether a visitor understands the three facts (existence,
+  activity, participation) or trusts the page is not something a screenshot can
+  show.
 
 ## Files
 
-- `manifest.json` — every capture with its page, viewport, file names,
-  overflow in pixels, page height, console errors and failed requests.
+- `manifest.json` — every capture of 28 December with its page, viewport, file
+  names, overflow in pixels, page height, console errors and failed requests.
+  It does not record the browser build, and it labels the status page's
+  viewport "desktop-1440x800"; the picture is 1440 × 900.
+- `INVENTORY.md` — one row per image file: page, viewport, kind, size, whether
+  it was opened on each day and at what size, and the automated results.
+- `recheck-2026-12-29.json` — the manifest of the second capture on 29 December,
+  with the browser and the time of each capture.
 - 100 page screenshots: `<page>-<viewport>-viewport.png` and
   `<page>-<viewport>-full.png` for 10 pages at 5 sizes (9 reviewed above and
   the not-found page).

@@ -1,6 +1,6 @@
 # Current state
 
-Last updated: 2026-12-28 (end of the second session on the restart branch)
+Last updated: 2026-12-29 (after the final verification and handover)
 
 Read this first. It says what works, what does not, what is being built and
 what is blocked. Details are in the logs.
@@ -10,10 +10,36 @@ what is blocked. Details are in the logs.
 Phase 0 (validation) was restarted on 2026-12-28. The restarted site exists on
 branch `restart/phase-0` under `phase0/`: five sample project pages, a home
 page, two notices, a not-found page, five preview cards and an email endpoint.
-The implementation is ready for review. **Nothing is deployed, no email has
-ever been sent from this site, and nothing has been pushed to GitHub from the
-development environment.** The work is handed over as a Git bundle (see
-"Getting the work" below).
+The final verification asked for by the product owner was done on 2026-12-29
+(log: `logs/2026-12-29-final-verification.md`). The implementation is handed
+over. **Nothing is deployed, no email has ever been sent from this site, and
+nothing has been pushed to GitHub from the development environment.** The work
+is handed over as a Git bundle (see "Getting the work" below).
+
+## Actions for the product owner, in order
+
+1. **Decide the repository's visibility before approaching any creator.**
+   Recommendation: make it private. Reasons and the other options:
+   `docs/phase-0/creator-content-and-repository.md` (Q9).
+2. **Import the work** from the bundle (see "Getting the work"). `main` is not
+   changed by it.
+3. **Create the Buttondown account and connect it**: follow
+   `docs/phase-0/email-setup.md`, then run its 17-step test with a real address
+   and record the results in a log entry. Until that test has passed, email
+   following is "built, not verified".
+4. **Deploy the preview** with the steps in `docs/phase-0/deployment.md`, on
+   the host's own address. No DNS change is needed for a preview.
+5. **Look at the preview yourself**, on your own devices. Every screenshot so
+   far was judged by the development agent only (K16).
+6. **Answer the open decisions** below: privacy notice items (operator,
+   contact address, analytics tool), Q2 (domain), Q3 (sending domain), Q10
+   (deployment route).
+7. **Only then recruit creators**, with the templates in
+   `docs/phase-0/creator-experiment-plan.md`, under the three rules in
+   `creator-content-and-repository.md`.
+
+Phase 1 is not started and is not to be started until the product owner says
+so.
 
 | Phase                            | Status                  | Exit condition                                                                     | Met? |
 | -------------------------------- | ----------------------- | ---------------------------------------------------------------------------------- | ---- |
@@ -41,20 +67,36 @@ On branch `restart/phase-0`, under `phase0/`, run locally (not deployed):
 - A Node adapter that serves the pages and the endpoint in one process
   (`npm run serve:p0`). The same endpoint file runs as a Cloudflare Pages
   Function.
-- Checked on the final code of this session (2026-12-28):
+- Checked on the final code (2026-12-29):
 
-  | Check                                            | Result                                                                             |
-  | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
-  | `npm run lint`                                   | Passed                                                                             |
-  | `npm run validate:html:p0` (normal build)        | Passed                                                                             |
-  | `node --test "phase0/tests/unit/*.test.mjs"`     | 47 passed, 0 failed, 0 skipped                                                     |
-  | Browser tests, restarted site                    | 84 passed, 0 failed, 0 skipped                                                     |
-  | Accessibility (axe, WCAG 2.0 and 2.1, A and AA)  | No critical or serious violation                                                   |
-  | `npm test` (first attempt, unchanged)            | 49 passed, 0 failed, 0 skipped                                                     |
-  | `npm run validate:html` (first attempt)          | Passed                                                                             |
-  | Preview cards regenerated                        | Identical to the committed files                                                   |
-  | Visual review at 1440, 1280, 768, 390 and 360 px | Passed after 15 fixes; record and screenshots in `artifacts/visual-qa/2026-12-28/` |
-  | Wrangler local runtime (Cloudflare's)            | Pages, 404, noindex header and endpoint behave as intended                         |
+  | Check                                            | Result                                                                                                                                   |
+  | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+  | `npm run lint`                                   | Passed (ESLint, Stylelint, Prettier)                                                                                                     |
+  | `npm run validate:html:p0` (normal build)        | Passed (8 pages)                                                                                                                         |
+  | `node --test "phase0/tests/unit/*.test.mjs"`     | 54 passed, 0 failed, 0 skipped                                                                                                           |
+  | Browser tests, restarted site                    | 84 passed, 0 failed, 0 skipped, 0 flaky (69 page tests, 15 form tests)                                                                   |
+  | Accessibility (axe, WCAG 2.0 and 2.1, A and AA)  | No critical or serious violation                                                                                                         |
+  | `npm test` (first attempt, unchanged)            | 49 passed, 0 failed, 0 skipped, 0 flaky                                                                                                  |
+  | `npm run validate:html` (first attempt)          | Passed                                                                                                                                   |
+  | `npm run build:og:p0`                            | Five cards, identical to the committed files                                                                                             |
+  | `npm run check:p0`                               | Passed                                                                                                                                   |
+  | Visual review at 1440, 1280, 768, 390 and 360 px | 15 fixes on 28 Dec; all 106 screenshots opened again on 29 Dec, no defect found; a second capture from the final code is pixel-identical |
+  | Wrangler local runtime (Cloudflare's)            | Pages, 404, noindex header and endpoint behave as intended (checked 28 Dec)                                                              |
+
+  The visual evidence is in `artifacts/visual-qa/2026-12-28/`: `INVENTORY.md`
+  lists every screenshot with its page, size, whether it was opened and at
+  what scale; `REVIEW.md` is the written review. The review was made by the
+  development agent only, in Chromium only (K16).
+
+- What the final verification changed (2026-12-29): three corrections to how
+  the email endpoint reads Buttondown's error answers (a refusal that is not
+  about the address is no longer reported as one; Buttondown's daily limit,
+  which arrives as HTTP 400, is reported as temporary; posts are accepted
+  from the address actually being served as well as `SITE_URL`); the status
+  page's year is taken from the day it is served; `email-setup.md` was
+  rewritten with the exact configuration and a 17-step test; a guide on real
+  creator material and the public repository was added; Wrangler's local
+  secrets file is ignored by Git.
 
 - Documents: deployment guide, email setup with an end-to-end test, creator
   experiment plan and templates, privacy preparation list, measurement
@@ -67,6 +109,9 @@ browser tests pass. This is what the existing CI deploy job would deploy.
 
 - **Email following has never been run against the real Buttondown account.**
   The account does not exist. No confirmation email has ever been sent (K9).
+  Everything known about it comes from Buttondown's published API description
+  and from a stand-in; the only real requests made were two with an invalid
+  key, both refused.
 - **The site is not deployed.** Checked only in Wrangler's local runtime (K10).
 - **No real projects.** All five pages use labelled fictional projects. The
   validation exit condition needs real creators and real projects, and the
@@ -78,7 +123,11 @@ browser tests pass. This is what the existing CI deploy job would deploy.
   (`docs/phase-0/privacy-and-launch-preparation.md`).
 - **Nothing is pushed.** No GitHub credentials in the development environment
   (K6). The repository on GitHub is public, which matters for creator material
-  (Q9).
+  (Q9): a creator's text and screenshots would be public from the first
+  commit. Recommendation: make the repository private before any creator is
+  approached. Not changed; that is the product owner's decision.
+- **Nobody but the development agent has looked at the pages**, and only in
+  Chromium (K16).
 - **The form has no CAPTCHA** (K12).
 
 ## Phase 0 deliverables (spec §30.2)
@@ -113,11 +162,14 @@ route.
 | Missing privacy decisions (operator, contact, tool)  | Sharing the site with anyone outside the project          | Product owner provides them; a lawyer reviews                                 |
 | Final domain not decided (Q2)                        | Canonical and sharing addresses, sitemap, email links     | Product owner decides. A preview can use the host's own address.              |
 | No GitHub credentials in the development environment | Pushing the branch from here (K6)                         | Product owner imports the bundle or provides access                           |
+| Repository on GitHub is public                       | Committing any real creator material (Q9)                 | Product owner changes the visibility or chooses another option                |
 | No PostgreSQL, Redis or Docker here (K7)             | Nothing in Phase 0; will block Phase 1 testing            | Solve before Phase 1                                                          |
 
 ## Open decisions for the product owner
 
 - Where creator material is stored, given that the repository is public (Q9).
+  Recommended: make the repository private now; decide later whether the code
+  should be public.
 - How the site is deployed for the launch (Q10).
 - Whether email needs a custom sending domain (Q3).
 - Which analytics tool to use (Q6).
@@ -138,8 +190,11 @@ git fetch /path/to/guild-restart-phase-0.bundle \
 git checkout restart/phase-0
 ```
 
-`main` is not changed by this. The bundle was checked by fetching it into a
-clean clone of `main` and by cloning from it alone.
+`main` is not changed by this. The bundle holds `main` (unchanged, 20
+commits) and `restart/phase-0` (11 commits beyond `main`). It was checked
+after the last commit with `git bundle verify`, by fetching it into a clean
+clone of `main`, and by cloning from the bundle alone; the result is in the
+handover message of 2026-12-29.
 
 ## Environment the work runs in
 

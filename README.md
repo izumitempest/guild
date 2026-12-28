@@ -18,14 +18,14 @@ in [`docs/development/`](docs/development/).
 
 ## Repository layout
 
-| Path                         | Contents                                                                                                                              |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/product-spec.md`       | The complete Guild product specification (source of truth)                                                                            |
-| `docs/phase-0/`              | Phase 0 guides: deployment, email setup, creator experiment, privacy preparation, measurement worksheet, hosting and launch checklist |
-| `docs/development/`          | Development log: current state, changelog, decisions, open questions, known issues                                                    |
-| `artifacts/visual-qa/`       | Screenshots from visual reviews, with a written record                                                                                |
-| `phase0/`                    | The restarted Phase 0 site: project data, templates, styles, build script, email endpoint and tests                                   |
-| `src/`, `scripts/`, `tests/` | The first Phase 0 attempt. Kept unchanged until it is retired (see decision 0001)                                                     |
+| Path                         | Contents                                                                                                                                                                         |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/product-spec.md`       | The complete Guild product specification (source of truth)                                                                                                                       |
+| `docs/phase-0/`              | Phase 0 guides: deployment, email setup, creator content and the public repository, creator experiment, privacy preparation, measurement worksheet, hosting and launch checklist |
+| `docs/development/`          | Development log: current state, changelog, decisions, open questions, known issues                                                                                               |
+| `artifacts/visual-qa/`       | Screenshots from visual reviews, with a written record                                                                                                                           |
+| `phase0/`                    | The restarted Phase 0 site: project data, templates, styles, build script, email endpoint and tests                                                                              |
+| `src/`, `scripts/`, `tests/` | The first Phase 0 attempt. Kept unchanged until it is retired (see decision 0001)                                                                                                |
 
 Inside `phase0/`:
 

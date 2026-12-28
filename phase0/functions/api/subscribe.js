@@ -16,9 +16,10 @@
  * when Buttondown has not accepted the address.
  *
  * Environment variables (set in the hosting dashboard, never in the repo):
- *   BUTTONDOWN_API_KEY     Required. API key from Buttondown (Settings > API).
+ *   BUTTONDOWN_API_KEY     Required. An API key from Buttondown (API → Keys).
  *   SITE_URL               Optional. Public base URL, e.g. https://preview.example.
- *                          Used for links in status pages and for the origin check.
+ *                          Used for links in status pages. Posts are accepted from
+ *                          this address and from the address actually served.
  *   BUTTONDOWN_TAGS        Optional. "0" stops sending the per-project tag.
  *                          Default sends tag "project-<slug>". Buttondown may
  *                          refuse to create tags on some plans; the endpoint
@@ -113,7 +114,10 @@ export async function handleSubscribe({
     (request.headers.get('accept') ?? '').includes('application/json') ||
     (request.headers.get('content-type') ?? '').includes('application/json');
 
-  const fail = (status, code) => respond(wantsJson, status, code, {}, {});
+  // Every answer is built with the same clock, so tests can fix the date.
+  const reply = (status, code, view = {}, links = {}) =>
+    respond(wantsJson, status, code, view, links, now);
+  const fail = (status, code) => reply(status, code);
 
   let input;
   try {
@@ -133,19 +137,19 @@ export async function handleSubscribe({
   };
   const view = { email: input.email ?? '', projectName: name };
 
-  const originError = checkOrigin(request, env, origin);
+  const originError = checkOrigin(request, env);
   if (originError) return fail(403, 'origin_not_allowed', view);
 
   // Same checks as the form, done again on the server because the form can be
   // bypassed.
-  if (!isEmail(input.email)) return respond(wantsJson, 400, 'invalid_email', view, links);
+  if (!isEmail(input.email)) return reply(400, 'invalid_email', view, links);
   if (!SLUG_PATTERN.test(slug) || slug.length > 60) {
-    return respond(wantsJson, 400, 'invalid_project', view, links);
+    return reply(400, 'invalid_project', view, links);
   }
 
   // Bot checks. A filled honeypot gets a success-shaped answer so the bot
   // learns nothing, but nothing is sent on.
-  if (input.website) return respond(wantsJson, 200, 'pending_confirmation', view, links);
+  if (input.website) return reply(200, 'pending_confirmation', view, links);
 
   // Visitor clocks are often a little ahead of or behind the server's, so a
   // small negative age still counts as "too quick". A timestamp far in the
@@ -157,12 +161,12 @@ export async function handleSubscribe({
     ageSeconds > -MAX_CLOCK_SKEW_SECONDS &&
     ageSeconds < MIN_SECONDS_TO_SUBMIT
   ) {
-    return respond(wantsJson, 400, 'too_quick', view, links);
+    return reply(400, 'too_quick', view, links);
   }
 
   if (!env.BUTTONDOWN_API_KEY) {
     log.warn?.('subscribe: BUTTONDOWN_API_KEY is not set');
-    return respond(wantsJson, 503, 'not_configured', view, links);
+    return reply(503, 'not_configured', view, links);
   }
 
   const pageUrl = safeHttpUrl(input.page_url, origin) ?? links.back;
@@ -197,7 +201,7 @@ export async function handleSubscribe({
     });
   } catch {
     log.error?.('subscribe: could not reach Buttondown');
-    return respond(wantsJson, 502, 'provider_error', view, links);
+    return reply(502, 'provider_error', view, links);
   }
 
   // Buttondown may refuse to create a tag on some plans. Keep the project in
@@ -217,21 +221,21 @@ export async function handleSubscribe({
         });
       } catch {
         log.error?.('subscribe: could not reach Buttondown');
-        return respond(wantsJson, 502, 'provider_error', view, links);
+        return reply(502, 'provider_error', view, links);
       }
     } else {
-      return mapUpstream(upstream, { wantsJson, view, links, log });
+      return mapUpstream(upstream, { reply, view, links, log });
     }
   }
 
-  return mapUpstream(upstream, { wantsJson, view, links, log });
+  return mapUpstream(upstream, { reply, view, links, log });
 }
 
 /** Turn Buttondown's answer into one of our states. */
-async function mapUpstream(upstream, { wantsJson, view, links, log }) {
+async function mapUpstream(upstream, { reply, view, links, log }) {
   const status = upstream.status;
   if (status === 201) {
-    return respond(wantsJson, 200, 'pending_confirmation', view, links);
+    return reply(200, 'pending_confirmation', view, links);
   }
 
   let text = '';
@@ -243,18 +247,32 @@ async function mapUpstream(upstream, { wantsJson, view, links, log }) {
   const code = /"code"\s*:\s*"([a-z_]+)"/.exec(text)?.[1] ?? '';
 
   if ((status === 400 || status === 409) && /already_exists/.test(code)) {
-    return respond(wantsJson, 200, 'already_subscribed', view, links);
+    return reply(200, 'already_subscribed', view, links);
   }
   if (status === 400 && code === 'newsletter_not_accepting_subscribers') {
-    return respond(wantsJson, 503, 'not_accepting', view, links);
+    return reply(503, 'not_accepting', view, links);
   }
-  if (status === 429 || code === 'rate_limited') {
+  // Sign-ups are limited to 100 a day on Buttondown's side. Their
+  // documentation says exceeding it comes back as a 400 whose body points to
+  // the bulk import endpoint, not as a 429.
+  if (status === 429 || code === 'rate_limited' || /\/v1\/imports/.test(text)) {
     log.warn?.('subscribe: Buttondown rate limit hit');
-    return respond(wantsJson, 503, 'rate_limited', view, links);
+    return reply(503, 'rate_limited', view, links);
   }
-  if (status === 400 || status === 422) {
-    return respond(wantsJson, 400, 'invalid_email', view, links);
-  }
+  // Only Buttondown's own "bad address" answers are reported as an address
+  // problem: a 400 with the code email_invalid or email_empty, or a 422 whose
+  // validation error points at the email_address field. Their other 400 and
+  // 422 codes are not about how the address is written, for example
+  // ip_address_spammy (their sign-up firewall refused it), email_blocked,
+  // subscriber_suppressed, or tag_invalid and metadata_invalid (our request
+  // was wrong). Those are reported as a failure on our side, with the code in
+  // the log, never as "check your address".
+  const addressCodes = ['email_invalid', 'email_empty'];
+  const addressFlagged = /"loc"\s*:\s*\[[^\]]*"email_address"/.test(text);
+  const addressIsWrong =
+    (status === 400 && addressCodes.includes(code)) ||
+    (status === 422 && (addressFlagged || addressCodes.includes(code)));
+  if (addressIsWrong) return reply(400, 'invalid_email', view, links);
   if (status === 401 || status === 403) {
     log.error?.(
       `subscribe: Buttondown rejected the request (HTTP ${status}, code ${code || 'none'}). Check BUTTONDOWN_API_KEY.`,
@@ -262,7 +280,7 @@ async function mapUpstream(upstream, { wantsJson, view, links, log }) {
   } else {
     log.error?.(`subscribe: Buttondown returned HTTP ${status}, code ${code || 'none'}`);
   }
-  return respond(wantsJson, 502, 'provider_error', view, links);
+  return reply(502, 'provider_error', view, links);
 }
 
 /* ------------------------------------------------------------ request body */
@@ -319,15 +337,32 @@ function originOf(request, env) {
   return new URL(request.url).origin;
 }
 
-/** A browser sends an Origin header on cross-origin posts. Refuse those. */
-function checkOrigin(request, env, origin) {
+/**
+ * A browser sends an Origin header when it posts a form. Refuse posts that
+ * come from another web site. Two origins are allowed: the address the
+ * visitor is actually using (from the request) and SITE_URL. Allowing both
+ * means a SITE_URL that differs from the served address, for example a
+ * domain that is planned but not yet pointing here, cannot lock everybody
+ * out.
+ */
+function checkOrigin(request, env) {
   const header = request.headers.get('origin');
   if (!header) return false;
+  let sent;
   try {
-    return new URL(header).origin !== origin;
+    sent = new URL(header).origin;
   } catch {
     return true;
   }
+  const allowed = new Set([new URL(request.url).origin]);
+  if (env.SITE_URL) {
+    try {
+      allowed.add(new URL(env.SITE_URL).origin);
+    } catch {
+      // an unusable SITE_URL adds nothing; the request's own origin still applies
+    }
+  }
+  return !allowed.has(sent);
 }
 
 function safeHttpUrl(value, origin) {
@@ -365,7 +400,7 @@ function escapeHtml(value) {
   });
 }
 
-function respond(wantsJson, status, code, view = {}, links = {}) {
+function respond(wantsJson, status, code, view = {}, links = {}, now = Date.now) {
   const email = escapeHtml(view.email);
   const projectName = escapeHtml(view.projectName);
   if (wantsJson) {
@@ -383,17 +418,21 @@ function respond(wantsJson, status, code, view = {}, links = {}) {
     );
   }
   const title = MESSAGES[code]?.title ?? 'Something went wrong';
-  return new Response(statusPage({ title, code, email, projectName, back: links.back ?? '/' }), {
-    status,
-    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
-  });
+  const year = new Date(now()).getUTCFullYear();
+  return new Response(
+    statusPage({ title, code, email, projectName, year, back: links.back ?? '/' }),
+    {
+      status,
+      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+    },
+  );
 }
 
 function textFor(code, email) {
   return (MESSAGES[code]?.text ?? MESSAGES.provider_error.text).replace('{{email}}', email);
 }
 
-function statusPage({ title, code, email, projectName, back }) {
+function statusPage({ title, code, email, projectName, year, back }) {
   const isError = !['pending_confirmation', 'already_subscribed'].includes(code);
   return `<!doctype html>
 <html lang="en">
@@ -435,7 +474,7 @@ function statusPage({ title, code, email, projectName, back }) {
 </main>
 <footer class="site-footer">
   <div class="container site-footer__inner">
-    <p>© 2026 Guild. Phase 0 validation build.</p>
+    <p>© ${escapeHtml(year)} Guild. Phase 0 validation build.</p>
     <nav aria-label="Footer"><a href="/subscriptions/">Email subscriptions</a><a href="/privacy/">Privacy</a></nav>
   </div>
 </footer>

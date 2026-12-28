@@ -92,14 +92,20 @@ Format: ID, what is wrong, where, evidence, why it is open, what closes it.
 
 - **Where**: `phase0/functions/api/subscribe.js`, `phase0/assets/scripts/subscribe.js`.
 - **What**: The integration is complete and tested against a stand-in for
-  Buttondown (47 unit tests, 84 browser tests). No confirmation email has ever
-  been sent from this site. Subscriber states, tags, the confirmation landing
-  page, unsubscribing and one address following several projects are unverified.
+  Buttondown (54 unit tests, 84 browser tests on 2026-12-29). No confirmation
+  email has ever been sent from this site. Subscriber states, tags, the
+  confirmation landing page, unsubscribing and one address following several
+  projects are unverified. The handling of Buttondown's error answers was
+  checked against their published API description on 2026-12-29 and three
+  corrections were made, but none of them has been exercised against the real
+  service.
 - **Evidence**: `docs/phase-0/email-setup.md` lists what has and has not been
-  verified. One real request to Buttondown with an invalid key was refused
-  with HTTP 401 and reported honestly to the visitor.
+  verified. Two real requests to Buttondown with an invalid key were refused
+  with HTTP 401 (`authentication_invalid`); the second, sent through our
+  endpoint, was reported to the visitor as "We could not sign you up" and the
+  log line named neither the key nor the address.
 - **Why open**: The Buttondown account does not exist. No API key is available.
-- **Closed by**: The 11-step end-to-end test in `email-setup.md`, run with a
+- **Closed by**: The 17-step end-to-end test in `email-setup.md`, run with a
   real address, recorded in a log entry.
 
 ## K10. The restarted site is not deployed anywhere
@@ -145,3 +151,48 @@ Format: ID, what is wrong, where, evidence, why it is open, what closes it.
 - **What**: See open question Q10. Only the Wrangler route is documented and
   checked locally.
 - **Why open**: Needs a decision and an account to test with.
+
+## K15. Short pages leave the lower part of the screen empty
+
+- **Where**: every short page, for example the not-found page and the
+  subscription status page at 1440 × 900.
+- **What**: The footer follows the content and the space below it stays empty,
+  because the page sets a minimum height but does not place the footer at the
+  bottom of the screen. At 1440 × 900 the not-found page's content ends at
+  about row 611 of 900.
+- **Evidence**: `artifacts/visual-qa/2026-12-28/404-desktop-1440x900-full.png`
+  and `status-page-no-javascript-desktop.png`; measured on 2026-12-29.
+- **Why open**: It is consistent across pages and not a defect in any one
+  page. The product owner's instruction for the final verification was not to
+  redesign anything. Whether the footer should sit at the bottom of the screen
+  is a design decision.
+- **Closed by**: A decision. If wanted, it is a small change to the page
+  layout styles, to be checked at all five sizes.
+
+## K16. The visual review was made by the development agent, in one browser engine and one colour scheme
+
+- **What**: Every screenshot in `artifacts/visual-qa/2026-12-28/` was opened
+  and judged by the development agent (see `INVENTORY.md` there for the size
+  each was viewed at). No person has looked at the pages. Only headless
+  Chromium was used, so Firefox, Safari and real phones were not checked.
+  Only the dark colour scheme exists. Several form states were never captured
+  as a picture and are covered by automated tests only.
+- **Why open**: Nobody other than the agent is available in the development
+  environment, and no other browser engine is installed.
+- **Closed by**: The product owner and the first creators looking at the
+  deployed preview on their own devices; optionally an engineering task to run
+  the browser tests in Firefox and WebKit.
+
+## K17. The manifest of the visual review of 28 December 2026 has two gaps
+
+- **Where**: `artifacts/visual-qa/2026-12-28/manifest.json`.
+- **What**: It does not record which browser build produced the screenshots,
+  and it labels the status page's viewport "desktop-1440x800" when the picture
+  is 1440 × 900.
+- **Why open**: The manifest is a record of a past capture and is not edited by
+  hand. The capture script records the browser and the time from 2026-12-29,
+  and a second capture with Chromium 160.0.8195.19 is recorded in
+  `recheck-2026-12-29.json` next to it; its 106 images are pixel-identical to
+  the committed ones.
+- **Closed by**: Nothing needed; the next visual review produces a complete
+  manifest.

@@ -57,7 +57,7 @@ function fileName(pathname) {
         .replace(/\//g, '-');
 }
 
-async function captureForms(browser, outDir, manifest) {
+async function captureForms(browser, outDir, manifest, captureInfo) {
   const page = await browser.newPage({ viewport: VIEWPORTS['desktop-1440x900'] });
   const cases = [
     ['ok@example.com', 'success'],
@@ -79,6 +79,7 @@ async function captureForms(browser, outDir, manifest) {
       page: '/projects/ferroline/',
       state: `form ${name}`,
       viewport: 'desktop-1440x900',
+      ...captureInfo,
       file: `form-${name}-desktop.png`,
     });
   }
@@ -97,6 +98,7 @@ async function captureForms(browser, outDir, manifest) {
     page: '/projects/ferroline/',
     state: 'form provider error',
     viewport: 'mobile-390x844',
+    ...captureInfo,
     file: 'form-provider-error-mobile.png',
   });
   await page.close();
@@ -117,7 +119,8 @@ async function captureForms(browser, outDir, manifest) {
   manifest.push({
     page: '/api/subscribe',
     state: 'status page without JavaScript',
-    viewport: 'desktop-1440x800',
+    viewport: 'desktop-1440x900',
+    ...captureInfo,
     file: 'status-page-no-javascript-desktop.png',
   });
   await context.close();
@@ -139,6 +142,9 @@ async function main() {
   await new Promise((resolve) => server.listen(PORT, resolve));
 
   const browser = await chromium.launch();
+  // Recorded with every capture, so a review can say which browser produced it.
+  const capturedWith = { browser: `Chromium ${browser.version()}` };
+  const capturedAt = new Date().toISOString();
   const manifest = [];
   try {
     const pages = await listPages(only);
@@ -166,6 +172,8 @@ async function main() {
         manifest.push({
           page: pathname,
           viewport: name,
+          capturedAt,
+          ...capturedWith,
           file: `${base}-viewport.png`,
           full: `${base}-full.png`,
           sidewaysOverflowPx: Math.round(overflow * 10) / 10,
@@ -177,7 +185,7 @@ async function main() {
         await page.close();
       }
     }
-    if (!only) await captureForms(browser, outDir, manifest);
+    if (!only) await captureForms(browser, outDir, manifest, { capturedAt, ...capturedWith });
   } finally {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));

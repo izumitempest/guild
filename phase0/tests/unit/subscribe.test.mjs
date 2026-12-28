@@ -252,12 +252,101 @@ test('an address that already exists is reported as already subscribed', async (
 test('Buttondown refusing an address comes back as an invalid email', async () => {
   for (const answer of [
     { status: 400, body: { code: 'email_invalid' } },
-    { status: 422, body: { email_address: ['Enter a valid email address.'] } },
+    {
+      // The shape Buttondown's documentation gives for a validation error.
+      status: 422,
+      body: {
+        detail: [
+          {
+            type: 'string_pattern_mismatch',
+            loc: ['body', 'payload', 'email_address'],
+            msg: 'Bad',
+          },
+        ],
+      },
+    },
   ]) {
     const { response } = await withUpstream(answer);
     assert.equal(response.status, 400);
     assert.equal((await response.json()).status, 'invalid_email');
   }
+});
+
+test('a sign-up Buttondown refuses for another reason is not blamed on the address', async () => {
+  // Codes from Buttondown's published list for this endpoint that say nothing
+  // about how the address is written.
+  for (const answer of [
+    { status: 400, body: { code: 'ip_address_spammy', detail: 'Blocked by the firewall.' } },
+    { status: 400, body: { code: 'email_blocked', detail: 'Blocked.' } },
+    { status: 400, body: { code: 'subscriber_suppressed', detail: 'Suppressed.' } },
+    { status: 400, body: { code: 'tag_invalid', detail: 'Bad tag.' } },
+    { status: 400, body: { code: 'metadata_invalid', detail: 'Bad metadata.' } },
+    {
+      status: 422,
+      body: {
+        detail: [{ type: 'extra_forbidden', loc: ['body', 'payload', 'tags'], msg: 'No' }],
+      },
+    },
+    { status: 400, body: { detail: 'Something without a code.' } },
+  ]) {
+    const { response, logs } = await refusedByButtondown(answer);
+    assert.equal(response.status, 502, JSON.stringify(answer));
+    const result = await response.json();
+    assert.equal(result.status, 'provider_error');
+    assert.equal(result.title, 'We could not sign you up');
+    assert.ok(
+      !JSON.stringify(logs).includes('person@example.com'),
+      'log must not contain the address',
+    );
+    assert.ok(
+      logs.some((line) => line.startsWith('subscribe: Buttondown')),
+      'the failure is logged',
+    );
+  }
+});
+
+test('the log names the code Buttondown refused the sign-up with', async () => {
+  const { logs } = await refusedByButtondown({
+    status: 400,
+    body: { code: 'ip_address_spammy', detail: 'Blocked by the firewall.' },
+  });
+  assert.ok(
+    logs.some((line) => line.includes('ip_address_spammy')),
+    logs.join('\n'),
+  );
+});
+
+/** A valid sign-up that Buttondown answers with the given refusal. */
+async function refusedByButtondown(answer) {
+  const upstream = fakeButtondown(answer);
+  const logs = [];
+  const request = new Request(`${ORIGIN}/api/subscribe`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(GOOD),
+  });
+  const response = await handleSubscribe({
+    request,
+    env: { BUTTONDOWN_API_KEY: KEY },
+    log: { warn: (m) => logs.push(m), error: (m) => logs.push(m) },
+    ...upstream,
+  });
+  return { response, logs };
+}
+
+test("Buttondown's daily sign-up limit, which arrives as a 400, is reported as temporary", async () => {
+  // Their documentation: exceeding 100 sign-ups a day returns a 400 whose
+  // body points to the bulk import endpoint.
+  const { response, logs } = await refusedByButtondown({
+    status: 400,
+    body: { code: 'daily_limit', detail: 'Use POST /v1/imports to add many subscribers.' },
+  });
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).status, 'rate_limited');
+  assert.ok(
+    logs.some((line) => line.includes('rate limit')),
+    logs.join('\n'),
+  );
 });
 
 test('rate limiting and a paused newsletter are reported as temporary', async () => {
@@ -437,6 +526,87 @@ test('a post from another web site is refused', async () => {
   });
   assert.equal(response.status, 403);
   assert.equal(upstream.calls.length, 0);
+});
+
+test('a post is accepted from the address being served, even when SITE_URL names another one', async () => {
+  // SITE_URL may point at a domain that is planned but not yet in use. That
+  // must not lock every visitor out.
+  const upstream = fakeButtondown({ status: 201, body: {} });
+  const request = new Request('https://guild.pages.dev/api/subscribe', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      Origin: 'https://guild.pages.dev',
+    },
+    body: JSON.stringify({ ts: String(Date.now() - 60_000), ...GOOD }),
+  });
+  const response = await handleSubscribe({
+    request,
+    env: { BUTTONDOWN_API_KEY: KEY, SITE_URL: 'https://planned.example' },
+    ...upstream,
+  });
+  assert.equal(response.status, 200);
+  assert.equal(upstream.calls.length, 1);
+});
+
+test('a post is also accepted from SITE_URL, for when the site answers on two addresses', async () => {
+  const upstream = fakeButtondown({ status: 201, body: {} });
+  const request = new Request('https://guild.pages.dev/api/subscribe', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      Origin: 'https://planned.example',
+    },
+    body: JSON.stringify({ ts: String(Date.now() - 60_000), ...GOOD }),
+  });
+  const response = await handleSubscribe({
+    request,
+    env: { BUTTONDOWN_API_KEY: KEY, SITE_URL: 'https://planned.example/' },
+    ...upstream,
+  });
+  assert.equal(response.status, 200);
+  assert.equal(upstream.calls.length, 1);
+});
+
+test('an unusable SITE_URL does not block posts from the address being served', async () => {
+  const upstream = fakeButtondown({ status: 201, body: {} });
+  const request = new Request(`${ORIGIN}/api/subscribe`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      Origin: ORIGIN,
+    },
+    body: JSON.stringify({ ts: String(Date.now() - 60_000), ...GOOD }),
+  });
+  const response = await handleSubscribe({
+    request,
+    env: { BUTTONDOWN_API_KEY: KEY, SITE_URL: 'not a url' },
+    ...upstream,
+  });
+  assert.equal(response.status, 200);
+  assert.equal(upstream.calls.length, 1);
+});
+
+test('the status page shows the year of the day it is served, not a typed-in one', async () => {
+  const upstream = fakeButtondown({ status: 201, body: {} });
+  const request = new Request(`${ORIGIN}/api/subscribe`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ ...GOOD, ts: '' }).toString(),
+  });
+  const newYear2031 = Date.UTC(2031, 0, 1);
+  const response = await handleSubscribe({
+    request,
+    env: { BUTTONDOWN_API_KEY: KEY },
+    now: () => newYear2031,
+    ...upstream,
+  });
+  const html = await response.text();
+  assert.match(html, /© 2031 Guild\. Phase 0 validation build\./);
+  assert.doesNotMatch(html, /© 2026/);
 });
 
 test('an ordinary form post gets a full status page with a link back', async () => {

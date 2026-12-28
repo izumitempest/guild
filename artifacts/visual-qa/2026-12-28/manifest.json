@@ -355,7 +355,7 @@
     "file": "subscriptions-desktop-1440x900-viewport.png",
     "full": "subscriptions-desktop-1440x900-full.png",
     "sidewaysOverflowPx": 0,
-    "pageHeightPx": 2392,
+    "pageHeightPx": 2420,
     "consoleErrors": [],
     "failedRequests": []
   },
@@ -365,7 +365,7 @@
     "file": "subscriptions-laptop-1280x800-viewport.png",
     "full": "subscriptions-laptop-1280x800-full.png",
     "sidewaysOverflowPx": 0,
-    "pageHeightPx": 2392,
+    "pageHeightPx": 2420,
     "consoleErrors": [],
     "failedRequests": []
   },
@@ -375,7 +375,7 @@
     "file": "subscriptions-tablet-768x1024-viewport.png",
     "full": "subscriptions-tablet-768x1024-full.png",
     "sidewaysOverflowPx": 0,
-    "pageHeightPx": 2534,
+    "pageHeightPx": 2591,
     "consoleErrors": [],
     "failedRequests": []
   },
@@ -385,7 +385,7 @@
     "file": "subscriptions-mobile-390x844-viewport.png",
     "full": "subscriptions-mobile-390x844-full.png",
     "sidewaysOverflowPx": 0,
-    "pageHeightPx": 3565,
+    "pageHeightPx": 3649,
     "consoleErrors": [],
     "failedRequests": []
   },
@@ -395,7 +395,7 @@
     "file": "subscriptions-small-mobile-360x800-viewport.png",
     "full": "subscriptions-small-mobile-360x800-full.png",
     "sidewaysOverflowPx": 0,
-    "pageHeightPx": 3711,
+    "pageHeightPx": 3823,
     "consoleErrors": [],
     "failedRequests": []
   },

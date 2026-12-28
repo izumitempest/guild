@@ -1,0 +1,173 @@
+{
+  "slug": "loam",
+  "sample": true,
+  "name": "Loam",
+  "tagline": "Structured concurrency for Go, in one small library.",
+  "description": [
+    "Loam lets you describe concurrent work as a tree: a parent task that owns its children, where cancelling the parent cancels everything under it and every result is collected before the function returns. No goroutine leaks, no wait groups sprinkled through the call site.",
+    "It fits in a single package with no dependencies. If you have ever written a function that starts five goroutines and then wondered which of them still owns that channel, this is for you."
+  ],
+  "capabilities": [
+    "Run a tree of tasks where the first error cancels the rest",
+    "Bound concurrency per branch without a semaphore library",
+    "Collect ordered results after every task has finished",
+    "Context-aware timeouts that propagate down the tree"
+  ],
+  "category": "Open-source libraries",
+  "status": "maintenance",
+  "tags": ["Go", "Concurrency", "Library"],
+  "accent": "#a3be7a",
+  "website_url": null,
+  "documentation_url": "https://pkg.go.dev/github.com/sample-owner/loam",
+  "created_on": "2025-06-30",
+  "published_on": "2026-11-20",
+  "as_of": "2026-12-28",
+  "creator": {
+    "name": "Sample creator",
+    "bio": "This is a placeholder for the project owner. A real page shows the creator's name, bio and other projects."
+  },
+  "repository": {
+    "owner": "sample-owner",
+    "name": "loam",
+    "url": "https://github.com/sample-owner/loam",
+    "primary_language": "Go",
+    "languages": [
+      { "name": "Go", "percent": 98.6 },
+      { "name": "Makefile", "percent": 1.4 }
+    ],
+    "stars": 2104,
+    "forks": 96,
+    "contributors": 21,
+    "archived": false,
+    "last_synced_on": "2026-12-28",
+    "last_activity_on": "2026-07-22"
+  },
+  "releases": [
+    {
+      "version": "1.4.0",
+      "name": null,
+      "published_on": "2026-07-18",
+      "url": "https://github.com/sample-owner/loam/releases/tag/v1.4.0",
+      "notes": [
+        "Per-branch concurrency limits",
+        "Go 1.24 timer semantics in timeouts",
+        "Documentation examples for every exported function"
+      ]
+    },
+    {
+      "version": "1.3.2",
+      "name": null,
+      "published_on": "2026-06-02",
+      "url": "https://github.com/sample-owner/loam/releases/tag/v1.3.2",
+      "notes": ["Fixed a data race in the result collector"]
+    },
+    {
+      "version": "1.3.0",
+      "name": null,
+      "published_on": "2026-04-14",
+      "url": "https://github.com/sample-owner/loam/releases/tag/v1.3.0",
+      "notes": ["Named branches for clearer stack traces"]
+    },
+    {
+      "version": "1.2.0",
+      "name": null,
+      "published_on": "2026-02-09",
+      "url": "https://github.com/sample-owner/loam/releases/tag/v1.2.0",
+      "notes": ["New option to keep partial results on failure"]
+    },
+    {
+      "version": "1.1.0",
+      "name": null,
+      "published_on": "2025-12-03",
+      "url": "https://github.com/sample-owner/loam/releases/tag/v1.1.0",
+      "notes": ["Panic recovery per branch"]
+    },
+    {
+      "version": "1.0.0",
+      "name": null,
+      "published_on": "2025-09-10",
+      "url": "https://github.com/sample-owner/loam/releases/tag/v1.0.0",
+      "notes": ["Stable API", "No dependencies", "Go 1.21 and later"]
+    }
+  ],
+  "timeline": [
+    {
+      "kind": "activity",
+      "date": "2026-07-22",
+      "title": "Repository activity",
+      "days": 7,
+      "commits": 6,
+      "contributors": 2
+    },
+    {
+      "kind": "release",
+      "date": "2026-07-18",
+      "version": "1.4.0",
+      "title": "Loam 1.4.0",
+      "excerpt": "Per-branch concurrency limits, Go 1.24 timer semantics, and documentation examples for every exported function.",
+      "url": "https://github.com/sample-owner/loam/releases/tag/v1.4.0"
+    },
+    {
+      "kind": "changelog",
+      "date": "2026-07-16",
+      "title": "Changelog for 1.4.0 added",
+      "excerpt": "The concurrency limit syntax changed twice before settling, and the changelog explains the final shape.",
+      "url": "https://github.com/sample-owner/loam/blob/main/CHANGELOG.md"
+    },
+    {
+      "kind": "release",
+      "date": "2026-06-02",
+      "version": "1.3.2",
+      "title": "Loam 1.3.2",
+      "excerpt": "Fixed a data race in the result collector, found by a user running the race detector in CI.",
+      "url": "https://github.com/sample-owner/loam/releases/tag/v1.3.2"
+    },
+    {
+      "kind": "release",
+      "date": "2026-04-14",
+      "version": "1.3.0",
+      "title": "Loam 1.3.0",
+      "excerpt": "Branches can be named, which makes stack traces readable again.",
+      "url": "https://github.com/sample-owner/loam/releases/tag/v1.3.0"
+    },
+    {
+      "kind": "release",
+      "date": "2026-02-09",
+      "version": "1.2.0",
+      "title": "Loam 1.2.0",
+      "excerpt": "New option to keep partial results when a branch fails.",
+      "url": "https://github.com/sample-owner/loam/releases/tag/v1.2.0"
+    },
+    {
+      "kind": "dev_log",
+      "date": "2026-01-20",
+      "title": "What 1.0 taught me about API promises",
+      "excerpt": "Stable does not mean finished. Two things I called convenience in 1.0 turned out to be the way most people used the library, and two things I was proud of nobody touched."
+    },
+    {
+      "kind": "release",
+      "date": "2025-12-03",
+      "version": "1.1.0",
+      "title": "Loam 1.1.0",
+      "excerpt": "Panics in a branch no longer take the whole tree down.",
+      "url": "https://github.com/sample-owner/loam/releases/tag/v1.1.0"
+    },
+    {
+      "kind": "milestone",
+      "date": "2025-09-10",
+      "title": "1.0: the API is stable",
+      "excerpt": "After four release candidates and one renamed type, the API is something I am willing to keep compatible."
+    },
+    {
+      "kind": "release",
+      "date": "2025-09-10",
+      "version": "1.0.0",
+      "title": "Loam 1.0.0",
+      "excerpt": "Stable API, no dependencies, Go 1.21 and later.",
+      "url": "https://github.com/sample-owner/loam/releases/tag/v1.0.0"
+    }
+  ],
+  "screenshots": [
+    { "caption": "Example tree in code form. A real page shows an actual screenshot here." }
+  ]
+}

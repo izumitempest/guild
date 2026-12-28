@@ -1,0 +1,100 @@
+{
+  "slug": "persimmon",
+  "sample": true,
+  "name": "Persimmon",
+  "tagline": "A quiet puzzle game about running a night train.",
+  "description": [
+    "Persimmon is a puzzle game where you drive a sleeper train through the small hours, switching points and dimming lamps so that every passenger sleeps through to their station. There is no timer and no way to lose.",
+    "It was made in eleven months for a game jam, kept going for a year of evenings, and is now finished. The creator considers it complete and has moved on to the next thing."
+  ],
+  "capabilities": [
+    "Forty hand-built nights across four seasons",
+    "No fail state and no timers",
+    "Play in short sessions of about ten minutes",
+    "Runs on Windows, macOS and Linux"
+  ],
+  "category": "Games",
+  "status": "archived",
+  "tags": ["Godot", "GDScript", "Puzzle"],
+  "accent": "#d89a62",
+  "website_url": null,
+  "documentation_url": null,
+  "created_on": "2025-05-01",
+  "published_on": "2026-11-20",
+  "as_of": "2026-12-28",
+  "creator": {
+    "name": "Sample creator",
+    "bio": "This is a placeholder for the project owner. A real page shows the creator's name, bio and other projects."
+  },
+  "repository": {
+    "owner": "sample-owner",
+    "name": "persimmon",
+    "url": "https://github.com/sample-owner/persimmon",
+    "primary_language": "GDScript",
+    "languages": [
+      { "name": "GDScript", "percent": 88.2 },
+      { "name": "C#", "percent": 11.8 }
+    ],
+    "stars": 640,
+    "forks": 22,
+    "contributors": 3,
+    "archived": true,
+    "last_synced_on": "2026-12-28",
+    "last_activity_on": "2026-05-20"
+  },
+  "releases": [
+    {
+      "version": "1.0.1",
+      "name": null,
+      "published_on": "2026-05-02",
+      "url": "https://github.com/sample-owner/persimmon/releases/tag/v1.0.1",
+      "notes": ["Fixed a soft lock in night 31", "Controller prompts match the connected device"]
+    },
+    {
+      "version": "1.0.0",
+      "name": null,
+      "published_on": "2026-04-10",
+      "url": "https://github.com/sample-owner/persimmon/releases/tag/v1.0.0",
+      "notes": ["All forty nights", "Linux build"]
+    }
+  ],
+  "timeline": [
+    {
+      "kind": "announcement",
+      "date": "2026-05-20",
+      "title": "Persimmon is finished and archived",
+      "excerpt": "The game is complete. Bugs will not be fixed and the repository is read-only from today. Thank you to everyone who played it."
+    },
+    {
+      "kind": "release",
+      "date": "2026-05-02",
+      "version": "1.0.1",
+      "title": "Persimmon 1.0.1",
+      "excerpt": "Fixed a soft lock in night 31, and controller prompts now match the connected device.",
+      "url": "https://github.com/sample-owner/persimmon/releases/tag/v1.0.1"
+    },
+    {
+      "kind": "milestone",
+      "date": "2026-04-10",
+      "title": "Launch day",
+      "excerpt": "After eleven months, all forty nights are playable from start to finish."
+    },
+    {
+      "kind": "release",
+      "date": "2026-04-10",
+      "version": "1.0.0",
+      "title": "Persimmon 1.0.0",
+      "excerpt": "All forty nights, with a Linux build.",
+      "url": "https://github.com/sample-owner/persimmon/releases/tag/v1.0.0"
+    },
+    {
+      "kind": "dev_log",
+      "date": "2026-03-14",
+      "title": "Designing a puzzle with no fail state",
+      "excerpt": "The hardest part of making a game you cannot lose was making it matter anyway. The answer was the passengers: a passenger woken up is not a failure, just a small sadness you notice."
+    }
+  ],
+  "screenshots": [
+    { "caption": "A night train at a station. A real page shows an actual screenshot here." }
+  ]
+}

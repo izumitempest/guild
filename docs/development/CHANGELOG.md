@@ -29,6 +29,17 @@ in `decisions/`.
   and accessibility (axe).
 - Decision 0002: dark theme only, data-driven pages, zero new build
   dependencies, sample data policy.
+- Design system and first data-driven project page: commit `4e266d5`.
+- Four more sample projects (Mossbank, Tideglass, Loam, Persimmon), each
+  exercising a different honest state: activity without creator logs, no
+  repository, long history but idle, archived creator status with an archived
+  repository. Five pages in total. Log:
+  `logs/2026-12-28-sample-projects-and-preview-cards.md`.
+- Social preview cards: `phase0/scripts/render-og.mjs` renders one 1200×630
+  PNG per project from an HTML card, plus `npm run build:og:p0`.
+- Unit test that every project has a correctly sized preview card (25 unit
+  tests in total).
+- CI: two steps that run the restarted site's unit and browser tests.
 
 ### Changed
 
@@ -37,6 +48,10 @@ in `decisions/`.
   scripts still run the first attempt's site.
 - `eslint.config.mjs`: `URL` added as a global, browser globals allowed in
   `phase0/tests`, `phase0/dist` ignored.
+- Timeline side label now describes only what that timeline contains.
+- Language bar uses more distinguishable colours for the second language.
+- `README.md` rewritten to describe what is actually in the repository and
+  which site is deployed. Closes K3.
 
 ### Fixed
 

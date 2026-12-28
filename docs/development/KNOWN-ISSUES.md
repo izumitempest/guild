@@ -26,14 +26,14 @@ Format: ID, what is wrong, where, evidence, why it is open, what closes it.
   `/unsubscribed/` "ship with the wiring milestone". They were never created.
 - **Why open**: Blocked on the same provider choice as K1.
 
-## K3. README describes documents that do not exist
+## K3. README describes documents that do not exist (CLOSED 2026-12-28)
 
 - **Where**: `README.md` on `main`.
 - **What**: It lists `docs/phase-0/deployment.md` and says the folder holds
   deployment, measurement, creator interview and launch checklist guides. Only
   `subscription-verification.md` exists.
-- **Why open**: The Phase 0 documents are part of the restart work. The README is
-  rewritten when the new structure is in place.
+- **Closed**: `README.md` was rewritten on 2026-12-28 to describe the
+  development log, the restarted site and the first attempt accurately.
 
 ## K4. Four of the eight Phase 0 deliverables are missing
 

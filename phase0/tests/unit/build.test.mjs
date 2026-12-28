@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { validateProject } from '../../scripts/lib/data.mjs';
 import { daysBetween, formatDay, parseDate, relativeTime } from '../../scripts/lib/format.mjs';
@@ -256,4 +259,22 @@ test('setting a provider endpoint makes the build refuse instead of guessing', (
     () => subscribe(project, { subscribeEndpoint: 'https://example.com/subscribe' }),
     /provider integration is not built yet/,
   );
+});
+
+/* -------------------------------------------------------- preview cards */
+
+test('every project has a 1200x630 social preview card', async () => {
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const dataDir = path.join(root, 'data', 'projects');
+  const slugs = (await readdir(dataDir))
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => name.replace(/\.json$/, ''));
+  assert.ok(slugs.length >= 1, 'no project data files found');
+
+  for (const slug of slugs) {
+    const png = await readFile(path.join(root, 'assets', 'og', `${slug}.png`));
+    assert.equal(png.subarray(1, 4).toString(), 'PNG', `${slug}: not a PNG`);
+    assert.equal(png.readUInt32BE(16), 1200, `${slug}: width`);
+    assert.equal(png.readUInt32BE(20), 630, `${slug}: height`);
+  }
 });

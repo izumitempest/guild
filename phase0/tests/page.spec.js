@@ -92,7 +92,8 @@ test('a project with no repository says it is manually maintained', async ({ pag
   test.skip(!manual, 'no sample project without a repository in this build');
   await page.goto(`/projects/${manual.slug}/`);
   await expect(page.locator('.pulse__label').nth(1)).toHaveText('Last updated');
-  await expect(page.locator('#repository-title')).toHaveText('Maintenance');
+  await expect(page.locator('#maintenance-title')).toHaveText('Maintenance');
+  await expect(page.locator('#repository-title')).toHaveCount(0);
   await expect(page.locator('.section--repository .notice').first()).toContainText(
     'Manually maintained',
   );
@@ -124,7 +125,9 @@ test('the home page lists every sample project and marks each as a sample', asyn
   await page.goto('/');
   const items = page.locator('.project-index__item');
   await expect(items).toHaveCount(sampleProjects().length);
-  await expect(page.locator('.project-index__state')).toHaveText(['sample page']);
+  await expect(page.locator('.project-index__state')).toHaveText(
+    sampleProjects().map(() => 'sample page'),
+  );
 });
 
 test('text that comes from data is never rendered as markup', async ({ page }) => {

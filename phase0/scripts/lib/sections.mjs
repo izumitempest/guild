@@ -207,6 +207,17 @@ export function timeline(project) {
     return '';
   }
 
+  // Describe only what this timeline actually contains.
+  const hasCreator = project.timeline.some(
+    (entry) => TIMELINE_KINDS[entry.kind].origin === 'creator',
+  );
+  const hasGithub = project.timeline.some(
+    (entry) => TIMELINE_KINDS[entry.kind].origin === 'github',
+  );
+  const asideLabel = [hasCreator && 'creator updates', hasGithub && 'repository activity']
+    .filter(Boolean)
+    .join(' and ');
+
   let previousYear = null;
   const groups = groupByMonth(project.timeline)
     .map((group) => {
@@ -234,7 +245,7 @@ export function timeline(project) {
     <section class="section section--timeline" aria-labelledby="timeline-title">
       <div class="section__head">
         <h2 class="section__title" id="timeline-title">Timeline</h2>
-        <span class="section__aside">creator updates and repository activity</span>
+        <span class="section__aside">${esc(asideLabel)}</span>
       </div>
       ${groups}
     </section>`;
@@ -242,7 +253,7 @@ export function timeline(project) {
 
 /* ------------------------------------------------------------ repository */
 
-const LANG_COLOURS = ['var(--accent)', 'var(--brass)', 'var(--info)', 'var(--text-faint)'];
+const LANG_COLOURS = ['var(--accent)', 'var(--info)', 'var(--brass)', 'var(--text-faint)'];
 
 function repositoryPanel(project) {
   const repo = project.repository;

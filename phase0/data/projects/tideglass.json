@@ -1,0 +1,60 @@
+{
+  "slug": "tideglass",
+  "sample": true,
+  "name": "Tideglass",
+  "tagline": "Tide and swell forecasts for sea kayakers.",
+  "description": [
+    "Tideglass answers the question a paddler asks at the car park at five in the morning: what is the water doing today, where I am going. It puts tide height, swell direction and wind on one screen and keeps working with no signal.",
+    "The tide model runs on the phone. Forecasts for a whole coastline download once and then need nothing, which is the point: the places with the best water tend to have the worst coverage."
+  ],
+  "capabilities": [
+    "Tide, swell and wind on a single screen",
+    "Offline maps and forecasts for a whole coastline",
+    "Warnings for tide races and overfalls near your route",
+    "A log of every trip, exportable as GPX"
+  ],
+  "category": "Mobile applications",
+  "status": "in_development",
+  "tags": ["Swift", "Kotlin", "iOS", "Android"],
+  "accent": "#8fa3d8",
+  "website_url": null,
+  "documentation_url": null,
+  "created_on": "2026-04-10",
+  "published_on": "2026-11-20",
+  "as_of": "2026-12-28",
+  "creator": {
+    "name": "Sample creator",
+    "bio": "This is a placeholder for the project owner. A real page shows the creator's name, bio and other projects."
+  },
+  "repository": null,
+  "releases": [],
+  "timeline": [
+    {
+      "kind": "dev_log",
+      "date": "2026-09-14",
+      "title": "Offline maps for the whole coast",
+      "excerpt": "The map tiles for a 300 kilometre coastline now fit in 180 megabytes. I did it by dropping everything below zoom 12 outside a band along the shore, which nobody paddles past anyway."
+    },
+    {
+      "kind": "milestone",
+      "date": "2026-08-02",
+      "title": "First paddling test",
+      "excerpt": "Three hours on the water with a phone in a dry bag on deck. The forecast matched the tide gauge to within ten minutes."
+    },
+    {
+      "kind": "announcement",
+      "date": "2026-06-12",
+      "title": "Tideglass opens to beta testers",
+      "excerpt": "Twenty paddlers from two clubs have the first build. The deal is simple: tell me what is wrong every week."
+    },
+    {
+      "kind": "dev_log",
+      "date": "2026-05-03",
+      "title": "Why the tide model runs on the phone",
+      "excerpt": "A server could give a more precise answer, but the forecast I need is the one for the bay in front of me with no signal. Precision I cannot load is worth nothing."
+    }
+  ],
+  "screenshots": [
+    { "caption": "The forecast screen. A real page shows an actual screenshot here." }
+  ]
+}

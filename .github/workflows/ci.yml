@@ -47,6 +47,14 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
+      # Restarted Phase 0 site under phase0/. Runs alongside the first attempt
+      # until that is retired (docs/development/decisions/0001).
+      - name: Restarted Phase 0 unit tests
+        run: npm run test:unit:p0
+
+      - name: Restarted Phase 0 build and browser tests
+        run: npm run test:p0
+
   deploy:
     name: Deploy to Cloudflare Pages (staging)
     needs: verify

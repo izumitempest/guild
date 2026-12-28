@@ -61,6 +61,9 @@ body {
   font: 400 var(--step-1) / 1.65 var(--font-sans);
   min-height: 100svh;
   font-feature-settings: 'cv05' 1; /* Inter: slab-less l */
+
+  /* Long addresses and long words break rather than widening the page. */
+  overflow-wrap: anywhere;
 }
 
 img,

@@ -32,9 +32,18 @@
     "url": "https://github.com/sample-owner/mossbank",
     "primary_language": "Go",
     "languages": [
-      { "name": "Go", "percent": 91.3 },
-      { "name": "SQL", "percent": 5.4 },
-      { "name": "Shell", "percent": 3.3 }
+      {
+        "name": "Go",
+        "percent": 91.3
+      },
+      {
+        "name": "SQL",
+        "percent": 5.4
+      },
+      {
+        "name": "Shell",
+        "percent": 3.3
+      }
     ],
     "stars": 1274,
     "forks": 88,
@@ -46,7 +55,7 @@
   "releases": [
     {
       "version": "0.9.2",
-      "name": null,
+      "name": "Cleaner counts",
       "published_on": "2026-11-08",
       "url": "https://github.com/sample-owner/mossbank/releases/tag/v0.9.2",
       "notes": [
@@ -57,14 +66,14 @@
     },
     {
       "version": "0.9.1",
-      "name": null,
+      "name": "Lock fix",
       "published_on": "2026-10-25",
       "url": "https://github.com/sample-owner/mossbank/releases/tag/v0.9.1",
       "notes": ["Fixed a lock contention bug under heavy write load"]
     },
     {
       "version": "0.9.0",
-      "name": null,
+      "name": "The SQLite store",
       "published_on": "2026-10-02",
       "url": "https://github.com/sample-owner/mossbank/releases/tag/v0.9.0",
       "notes": ["First release with the SQLite store", "Hourly and daily rollups"]
@@ -83,7 +92,7 @@
       "kind": "release",
       "date": "2026-11-08",
       "version": "0.9.2",
-      "title": "Mossbank 0.9.2",
+      "title": "Cleaner counts",
       "excerpt": "The dashboard no longer counts its own reloads, time zones follow the browser, and the events index is smaller.",
       "url": "https://github.com/sample-owner/mossbank/releases/tag/v0.9.2"
     },
@@ -98,7 +107,7 @@
       "kind": "release",
       "date": "2026-10-25",
       "version": "0.9.1",
-      "title": "Mossbank 0.9.1",
+      "title": "Lock fix",
       "excerpt": "Fixed a lock contention bug that appeared under heavy write load.",
       "url": "https://github.com/sample-owner/mossbank/releases/tag/v0.9.1"
     },
@@ -106,12 +115,14 @@
       "kind": "release",
       "date": "2026-10-02",
       "version": "0.9.0",
-      "title": "Mossbank 0.9.0",
+      "title": "The SQLite store",
       "excerpt": "First release with the SQLite store, plus hourly and daily rollups.",
       "url": "https://github.com/sample-owner/mossbank/releases/tag/v0.9.0"
     }
   ],
   "screenshots": [
-    { "caption": "The one-page dashboard. A real page shows an actual screenshot here." }
+    {
+      "caption": "The one-page dashboard. A real page shows an actual screenshot here."
+    }
   ]
 }

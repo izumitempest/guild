@@ -408,7 +408,14 @@ function statusPage({ title, code, email, projectName, back }) {
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="masthead">
   <div class="container masthead__inner">
-    <a class="brand" href="/"><span class="brand__name">Guild</span></a>
+    <a class="brand" href="/">
+      <svg class="brand__mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M3.5 21V11.5C3.5 7.36 6.6 4 10.5 4h3c3.9 0 7 3.36 7 7.5V21" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/>
+        <path d="M7.5 21v-8M16.5 21v-8M7.5 13h9" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M3.5 21h17" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/>
+      </svg>
+      <span class="brand__name">Guild</span>
+    </a>
     <nav class="masthead__nav" aria-label="Site"><a class="btn btn--ghost btn--small" href="/">All projects</a></nav>
   </div>
 </header>

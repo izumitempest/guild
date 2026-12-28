@@ -60,12 +60,32 @@
   color: var(--line-strong);
 }
 
+/* Under 720px the category and the status may not fit on one line. Hide the
+   slash so it cannot be left hanging at the end of the first line. */
+@media (width < 720px) {
+  .project-index__meta .sep {
+    display: none;
+  }
+}
+
 .project-index__state {
   font-family: var(--font-mono);
   font-size: var(--step--1);
   color: var(--text-faint);
   align-self: start;
   white-space: nowrap;
+}
+
+/* On phones the "sample page" label sits above the name as an eyebrow, so it
+   is read first and does not look like part of the description. */
+@media (width < 720px) {
+  .project-index__item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-index__state {
+    order: -1;
+  }
 }
 
 @media (width >= 720px) {

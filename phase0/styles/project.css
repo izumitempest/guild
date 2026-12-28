@@ -58,6 +58,20 @@
   color: var(--line-strong);
 }
 
+/* On phones the status line stacks without separators, so a slash never
+   starts a line. */
+@media (width < 560px) {
+  .hero__kicker {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+  }
+
+  .hero__kicker .sep {
+    display: none;
+  }
+}
+
 .hero__name {
   font-size: var(--step-4);
   font-variation-settings: 'opsz' 100;
@@ -237,6 +251,7 @@
 
 .section__title {
   font-size: var(--step-3);
+  flex: none;
 }
 
 .section__aside {
@@ -244,6 +259,20 @@
   font-size: var(--step--1);
   color: var(--text-faint);
   text-align: right;
+}
+
+/* On small screens the side note goes under the heading instead of beside
+   it, so the heading keeps its full width and never breaks mid-word. */
+@media (width < 720px) {
+  .section__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+  }
+
+  .section__aside {
+    text-align: left;
+  }
 }
 
 .section + .section {
@@ -425,16 +454,6 @@
   margin-bottom: var(--s-1);
 }
 
-.tl__counts li {
-  display: inline;
-}
-
-.tl__counts li:not(:last-child)::after {
-  content: '·';
-  margin: 0 0.5em;
-  color: var(--text-faint);
-}
-
 .tl__kind {
   display: flex;
   flex-wrap: wrap;
@@ -502,14 +521,23 @@
   text-decoration: underline;
 }
 
+/* The counts sit in a row with space between them and no separators. On a
+   phone the row wraps between whole counts, so no separator is ever left
+   hanging at the end of a line. */
 .tl__counts {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-2) var(--s-4);
-  margin-top: var(--s-2);
+  gap: var(--s-2) var(--s-5);
+  list-style: none;
+  padding: 0;
+  margin: var(--s-2) 0 0;
   font-family: var(--font-mono);
   font-size: var(--step--1);
   color: var(--text-dim);
+}
+
+.tl__counts li {
+  white-space: nowrap;
 }
 
 .tl__counts b {

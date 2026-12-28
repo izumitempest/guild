@@ -19,7 +19,7 @@
   form.elements.ts.value = String(Date.now());
   form.elements.page_url.value = window.location.href;
 
-  function show(kind, title, message) {
+  function show(kind, title, message, email) {
     statusBox.hidden = false;
     statusBox.className = 'form-status form-status--' + kind;
     statusBox.textContent = '';
@@ -27,7 +27,17 @@
     heading.className = 'form-status__title';
     heading.textContent = title;
     var body = document.createElement('p');
-    body.textContent = message;
+    // The address is set in bold, the same as on the status page.
+    var at = email ? message.indexOf(email) : -1;
+    if (at === -1) {
+      body.textContent = message;
+    } else {
+      body.append(
+        message.slice(0, at),
+        Object.assign(document.createElement('strong'), { textContent: email }),
+        message.slice(at + email.length),
+      );
+    }
     statusBox.append(heading, body);
     statusBox.focus();
   }
@@ -55,7 +65,7 @@
       var result = await response.json();
       var done = result.status === 'pending_confirmation' || result.status === 'already_subscribed';
       form.setAttribute('data-state', done ? 'done' : 'error');
-      show(done ? 'ok' : 'error', result.title, result.message);
+      show(done ? 'ok' : 'error', result.title, result.message, result.email);
     } catch {
       form.setAttribute('data-state', 'error');
       show('error', 'We could not sign you up', 'Check your connection and try again.');

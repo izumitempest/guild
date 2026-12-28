@@ -1,0 +1,232 @@
+# Visual review record — 28 December 2026
+
+Review of the restarted Phase 0 site: the home page, the five sample project
+pages, the privacy notice, the email subscription notice, the email form's
+states, and one stress fixture that is not part of the site.
+
+**Result: pass on every page and state after the fixes listed below.** Nothing
+found in this review is still open. The limits of the review are listed at the
+end; read them before treating "pass" as more than it is.
+
+## How the review was done
+
+1. The site was built (`npm run build:p0`) and served by the test server from
+   `phase0/tests/support/server.mjs`. That server runs the real pages and the
+   real email endpoint, with a stand-in for Buttondown, so no email can be sent
+   from a review.
+2. `node phase0/scripts/capture-visual-qa.mjs --date 2026-12-28` opened every
+   page in headless Chromium (Playwright) at five viewport sizes, waited for
+   the fonts, and saved two screenshots per page and size: what the visitor
+   sees first (`-viewport.png`) and the whole page (`-full.png`). It also
+   saved six screenshots of the email form's states.
+3. For every capture the script recorded in `manifest.json` whether the page
+   was wider than the viewport, whether the browser console showed an error,
+   and whether any request failed.
+4. I opened the screenshots and looked at them. To keep the number of images
+   manageable I combined them into contact sheets first: the 1440 and 1280
+   first screens side by side at full size, the 768, 390 and 360 first screens
+   side by side at full size, the whole 1440 page at 55 %, the whole 768 page
+   at 50 %, and the whole 390 page cut into strips at full size. I opened
+   places I changed again as element screenshots and as crops from the stored
+   captures.
+5. After each fix I rebuilt, re-ran the tests, captured everything again, and
+   looked at the changed places again.
+
+The screenshots in this folder are the final captures, taken after the last
+fix. Forty of the larger files were converted to a 256-colour palette to keep
+the folder small (15.4 MB down to 8.3 MB). Letter edges in those files can
+differ very slightly from what the browser drew.
+
+## Viewport sizes
+
+| Name in file names     | Size       |
+| ---------------------- | ---------- |
+| `desktop-1440x900`     | 1440 × 900 |
+| `laptop-1280x800`      | 1280 × 800 |
+| `tablet-768x1024`      | 768 × 1024 |
+| `mobile-390x844`       | 390 × 844  |
+| `small-mobile-360x800` | 360 × 800  |
+
+At 1280 and 1440 the content column has the same width (it has a maximum
+width), so the laptop captures show the same layout with smaller margins. The
+first screen was inspected at both sizes; the whole page at 1440.
+
+## Pages and states inspected
+
+File names follow `<page>-<viewport>-viewport.png` and
+`<page>-<viewport>-full.png`.
+
+| Page                                    | File prefix            | First screen at | Whole page at            | Result |
+| --------------------------------------- | ---------------------- | --------------- | ------------------------ | ------ |
+| Home                                    | `home`                 | all five        | 1440, 768, 390           | Pass   |
+| Ferroline (sample, in development)      | `projects-ferroline`   | all five        | 1440, 768, 390           | Pass   |
+| Loam (sample, maintenance)              | `projects-loam`        | all five        | 1440, 768, 390           | Pass   |
+| Mossbank (sample, no development logs)  | `projects-mossbank`    | all five        | 1440, 768, 390           | Pass   |
+| Persimmon (sample, archived repository) | `projects-persimmon`   | all five        | 1440, 768, 390           | Pass   |
+| Tideglass (sample, no repository)       | `projects-tideglass`   | all five        | 1440, 768, 390           | Pass   |
+| Privacy notice                          | `privacy`              | all five        | 1440, 768, 390           | Pass   |
+| Email subscription notice               | `subscriptions`        | all five        | 1440, 768, 390           | Pass   |
+| Stress fixture (test only, see below)   | `projects-stress-test` | all five        | 1440, 768 (reduced), 390 | Pass   |
+
+The whole pages at 360 were not opened on their own. The 360 first screen of
+every page was opened, and the automated checks below cover the whole page at 360.
+
+States of the email form, all on the Ferroline page:
+
+| State                                 | File                                    | Size     | Result |
+| ------------------------------------- | --------------------------------------- | -------- | ------ |
+| Empty form                            | in every project capture                | all five | Pass   |
+| Success ("Check your inbox")          | `form-success-desktop.png`              | 1440     | Pass   |
+| Address already on the list           | `form-already-subscribed-desktop.png`   | 1440     | Pass   |
+| Too many sign-ups (rate limit)        | `form-rate-limited-desktop.png`         | 1440     | Pass   |
+| Provider failure, form kept for retry | `form-provider-error-desktop.png`       | 1440     | Pass   |
+| Provider failure on a phone           | `form-provider-error-mobile.png`        | 390      | Pass   |
+| Status page without JavaScript        | `status-page-no-javascript-desktop.png` | 1440     | Pass   |
+
+The browser's own message for an empty or malformed address is covered by an
+automated test and was not captured as a picture.
+
+### The stress fixture
+
+`projects-stress-test` is not a sample project and is never built into the
+site. It exists only to check the layout against a very long name, a long
+tagline, long tags, a long repository name, a long unbroken address, fourteen
+timeline entries and four screenshots. It is built only with
+`GUILD_EXTRA_PROJECT_DIR=tests/fixtures` and was captured separately with
+`--only /projects/stress-test/`. Its captures are kept here because several
+of the problems below were only visible on that page.
+
+## Automated results for the final captures
+
+From `manifest.json` (51 entries: 45 page captures and 6 form states):
+
+| Check                         | Result                            |
+| ----------------------------- | --------------------------------- |
+| Pages wider than the viewport | 0 of 45                           |
+| Browser console errors        | 0                                 |
+| Failed network requests       | 0                                 |
+| Longest page                  | 10,007 px (stress fixture at 360) |
+
+On the same code, in the same session: lint passed, HTML validation passed,
+47 unit tests passed, 77 browser tests passed (0 failed, 0 skipped). The
+browser tests include an axe accessibility check (WCAG 2.0/2.1 A and AA) on
+every page, with no critical or serious violation allowed.
+
+## Problems found and fixed
+
+### First round
+
+These were found in the first capture and fixed before the second capture.
+
+1. **Sideways scrolling on phones.** On the stress fixture, a long unbroken
+   web address in a paragraph and a long tag pushed the page wider than the
+   screen. Fix: long words and addresses may now break anywhere
+   (`overflow-wrap: anywhere` on the body).
+2. **A heading broke in the middle of a word.** "Timeline" was split into
+   "Timeli" and "ne" on phones because the note next to it left too little
+   room. Fix: on screens under 720 px the heading and its note are placed on
+   separate lines, and the heading itself no longer shrinks.
+3. **A slash was left at the start of a line.** In the line of facts above a
+   project's name ("Developer tools / In development / on Guild since …") a
+   wrap on phones left a "/" at the start of the next line. Fix: on screens
+   under 560 px the facts are stacked and the slashes are not shown.
+4. **The sample banner took too much of the first screen.** Its text was
+   shortened to two short lines on phones.
+5. **"sample page" looked like part of the project's description** in the
+   home page list on phones. Fix: on phones the label is placed above the
+   project name as a small caption.
+6. **Release titles repeated the version number** ("v0.7.0 v0.7.0 Annotate").
+   The sample releases now have descriptive titles and the version is shown
+   once.
+7. **The fifth language in a repository had no colour** on the language bar
+   and legend. A fifth colour was added.
+8. **"Follow by email" heading with a very long project name** did not fit.
+   When the name is longer than 24 characters the heading says "Follow this
+   project by email" instead.
+9. **The visitor's address in the success message was not set apart.** It is
+   now shown in bold.
+10. **The status page shown without JavaScript had no Guild mark.** Added.
+
+### Second round
+
+These were found when I opened the second capture, and fixed in the final
+capture.
+
+11. **A separator dot was left at the end of a line.** The activity entry in
+    the timeline reads "23 commits · 2 contributors · over 7 days". On phones
+    it broke after the second dot, so the first line ended with "·". Seen on
+    Ferroline, Loam, Mossbank and the stress fixture. Fix: the three counts
+    now sit in a row with space between them and no dots, and each count
+    stays on one line, so a wrap can only fall between whole counts.
+12. **The same row had the browser's default list indentation** (40 px), so
+    it did not line up with the title above it, and fixing problem 11 brought
+    back the default bullets. Fix: the list is shown as a plain row, aligned
+    with the title, with no bullets. It is still a list for screen readers.
+13. **A slash was left at the end of a line on the notices.** At 360 px the
+    line "Email subscription notice / draft, last updated …" broke after the
+    slash. Fix: on screens under 720 px the document type and the draft note
+    are placed on separate lines and the slash is not shown.
+14. **The home page list could show the same fault** (category "/" status) with
+    long names. The slash is now hidden on screens under 720 px.
+15. **The footer year was typed into the templates** ("© 2026"), so it would
+    have gone stale on 1 January. The build now fills the year in from the
+    build date, and a test checks it.
+
+A browser test now checks problems 11 to 14 at all five sizes, so they cannot
+come back unnoticed: each count is on one line with no separator after it, no
+count runs past the viewport, and the slashes are hidden under 720 px and
+shown above it.
+
+### Mistakes made while fixing, all caught before anything was committed
+
+- While renaming a style class for problem 13 I renamed the rule that styles
+  the "This is a draft" box instead of my new rule, which removed the box's
+  border and background. An existing browser test failed (two elements
+  matched a class name), and a check of the computed style in the browser
+  showed the box unstyled. Restored, and the new line was given its own
+  class name (`doc__draft`).
+- After the fix for problem 12 I cropped the old screenshots before capturing
+  again, which showed the old state. Captured again and re-checked.
+
+## What I looked for on each page
+
+- One clear title per page; headings in order.
+- No sideways scrolling, nothing cut off at the right edge.
+- Text wraps between words; no heading or number is split.
+- No separator (·, /) left alone at the start or end of a line.
+- Rows and cards line up on a common left edge.
+- The sample banner is readable and does not cover most of the first screen.
+- Empty states read as sentences ("No releases yet", "None yet", "There are
+  no comments on … yet").
+- The timeline distinguishes what the creator wrote from what GitHub
+  provides (filled marker against ring, and the source named).
+- The email form's label, field and button are visible and usable; the
+  notice under the form names Buttondown and links to both notices.
+- The success, already-subscribed, rate-limit and failure states each look
+  different from each other and never say an address was saved when it was
+  not.
+- Status colours are never the only sign: each state also has text.
+
+## Limits of this review
+
+- **One browser engine.** Headless Chromium only. Firefox, Safari and real
+  phones were not used. Font rendering and form controls differ on them.
+- **One colour scheme.** The dark theme only. There is no light theme.
+- **No real email.** The form's success and failure states were produced by a
+  stand-in for Buttondown, not by Buttondown.
+- **Reduced images.** Whole-page captures were inspected at 50–55 % of their
+  size and after palette reduction, which is enough to judge layout and
+  spacing but not fine letter rendering.
+- **Whole pages at 360 px** were not opened as images; the automated overflow
+  check and the axe check cover them.
+- **No user testing.** Nobody other than me has looked at these pages. Whether
+  a visitor understands the three facts (existence, activity, participation)
+  or trusts the page is not something a screenshot can show.
+
+## Files
+
+- `manifest.json` — every capture with its page, viewport, file names,
+  overflow in pixels, page height, console errors and failed requests.
+- 90 page screenshots: `<page>-<viewport>-viewport.png` and
+  `<page>-<viewport>-full.png` for 9 pages at 5 sizes.
+- 6 form-state screenshots listed above.

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -273,4 +274,38 @@ test('every project has a 1200x630 social preview card', async () => {
     assert.equal(png.readUInt32BE(16), 1200, `${slug}: width`);
     assert.equal(png.readUInt32BE(20), 630, `${slug}: height`);
   }
+});
+
+/* ------------------------------------------------------------ build output */
+
+test('a normal build contains exactly the sample projects and no test fixture', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const build = (extraEnv = {}) => {
+    execFileSync(process.execPath, [path.join(root, 'scripts', 'build.mjs')], {
+      env: { ...process.env, SITE_URL: '', ...extraEnv },
+      cwd: root,
+      stdio: ['ignore', 'ignore', 'inherit'],
+    });
+    return JSON.parse(readFileSync(path.join(root, 'dist', 'projects-index.json'), 'utf8'));
+  };
+
+  const normal = build();
+  assert.equal(normal.length, 5);
+  assert.ok(!normal.includes('stress-test'));
+
+  // The footer year is filled in from the build date, so it cannot go stale.
+  const year = String(new Date().getUTCFullYear());
+  for (const page of ['index.html', 'privacy/index.html', 'subscriptions/index.html']) {
+    const html = readFileSync(path.join(root, 'dist', page), 'utf8');
+    assert.match(html, new RegExp(`© ${year} Guild\\.`), `${page}: footer year`);
+    assert.doesNotMatch(html, /\{\{year\}\}/, `${page}: unresolved token`);
+  }
+
+  const withFixture = build({ GUILD_EXTRA_PROJECT_DIR: 'tests/fixtures' });
+  assert.equal(withFixture.length, 6);
+  assert.ok(withFixture.includes('stress-test'));
+
+  // Leave a normal build behind for the browser tests.
+  build();
 });

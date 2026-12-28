@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { DOCUMENT_PATHS, PAGES, sampleProjects } from './helpers.js';
+import { DOCUMENT_PATHS, PAGES, PROJECT_PATHS, sampleProjects } from './helpers.js';
 import { VIEWPORTS } from './helpers.js';
 
 for (const path of PAGES) {
@@ -86,6 +86,63 @@ test('the activity summary shows release, activity and logs as three separate fa
   ]);
 });
 
+// A separator that ends a line ("2 contributors ·" and then a new line) is a
+// small typographic fault that is easy to miss. Rows that can wrap therefore
+// either have no separators or hide them on narrow screens.
+for (const [device, viewport] of Object.entries(VIEWPORTS)) {
+  test(`wrapped metadata rows leave no separator hanging at ${device}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+
+    await page.goto('/projects/ferroline/');
+    const counts = page.locator('.tl__counts li');
+    await expect(counts).toHaveCount(3);
+    // The row is a list for assistive technology, but it is shown as a plain
+    // row: no bullets, and aligned with the title above it.
+    const row = await page
+      .locator('.tl__counts')
+      .first()
+      .evaluate((el) => {
+        const style = getComputedStyle(el);
+        const title = el.closest('.tl__body').querySelector('.tl__title');
+        return {
+          marker: style.listStyleType,
+          padding: style.paddingLeft,
+          left: el.getBoundingClientRect().left,
+          titleLeft: title.getBoundingClientRect().left,
+        };
+      });
+    expect(row.marker).toBe('none');
+    expect(row.padding).toBe('0px');
+    expect(Math.abs(row.left - row.titleLeft)).toBeLessThan(1);
+    for (const count of await counts.all()) {
+      const box = await count.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return {
+          height: el.getBoundingClientRect().height,
+          lineHeight: parseFloat(style.lineHeight),
+          after: getComputedStyle(el, '::after').content,
+          right: el.getBoundingClientRect().right,
+          limit: document.documentElement.clientWidth,
+        };
+      });
+      // A count is never broken across lines and carries no separator.
+      expect(box.height, 'a count wraps onto a second line').toBeLessThan(box.lineHeight * 1.5);
+      expect(box.after, 'separator after a count').toBe('none');
+      expect(box.right, 'a count runs past the viewport').toBeLessThanOrEqual(box.limit);
+    }
+
+    for (const path of ['/', '/privacy/', '/subscriptions/']) {
+      await page.goto(path);
+      const separators = page.locator('.doc__kicker .sep, .project-index__meta .sep');
+      const narrow = viewport.width < 720;
+      for (const separator of await separators.all()) {
+        if (narrow) await expect(separator).toBeHidden();
+        else await expect(separator).toBeVisible();
+      }
+    }
+  });
+}
+
 test('the email form is ready to use and points at the notices', async ({ page }) => {
   await page.goto('/projects/ferroline/');
   const form = page.locator('form.subscribe__form');
@@ -135,9 +192,10 @@ test('no page has critical or serious accessibility violations', async ({ page }
 test('the home page lists every sample project and marks each as a sample', async ({ page }) => {
   await page.goto('/');
   const items = page.locator('.project-index__item');
-  await expect(items).toHaveCount(sampleProjects().length);
+  const built = PROJECT_PATHS.length;
+  await expect(items).toHaveCount(built);
   await expect(page.locator('.project-index__state')).toHaveText(
-    sampleProjects().map(() => 'sample page'),
+    PROJECT_PATHS.map(() => 'sample page'),
   );
 });
 

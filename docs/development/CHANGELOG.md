@@ -27,6 +27,17 @@ Second session (after the product owner's review). Log:
   site's HTML and runs its browser tests.
 - Unit tests for the endpoint (22) and browser tests for the form (15). Browser
   tests now run at five widths.
+- Visual review: `npm run capture:visual-qa` saves first-screen and whole-page
+  screenshots of every page at five sizes plus the email form's states.
+  Captures, a manifest and the review record are in
+  `artifacts/visual-qa/2026-12-28/` (`REVIEW.md` lists every page, size and
+  state inspected and every problem fixed).
+- Stress fixture `phase0/tests/fixtures/stress-test.json`: very long name,
+  tagline, tags, repository name and address, 14 timeline entries. Built only
+  for tests (`GUILD_EXTRA_PROJECT_DIR`), never into the site.
+- Browser tests (5) that no separator is left hanging at the end of a line in
+  rows that can wrap, at all five sizes. Unit test that the footer year comes
+  from the build date.
 
 ### Changed (second session)
 
@@ -42,6 +53,14 @@ Second session (after the product owner's review). Log:
 - Invalid HTML in the repository panel (`<div>` inside `<span>`). Caught by
   running `html-validate` on the restarted site's output, which had never been
   done.
+- Fifteen layout and typography problems found in the visual review, listed
+  with their fixes in the session log and in
+  `artifacts/visual-qa/2026-12-28/REVIEW.md`. The main ones: sideways
+  scrolling on phones from long addresses and tags; "Timeline" split across
+  two lines on phones; separators (`·`, `/`) left at the start or end of a
+  wrapped line; the timeline's activity row indented by the browser's default
+  list padding; release titles repeating the version number; the footer year
+  typed into the templates.
 
 - Development log structure under `docs/development/`: README, changelog,
   current state, open questions, known issues, a logs folder and a decisions

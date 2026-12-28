@@ -1,0 +1,149 @@
+{
+  "slug": "stress-test",
+  "sample": true,
+  "name": "Extremely Long Project Name That Must Wrap Without Breaking The Header Layout",
+  "tagline": "A deliberately long tagline for layout testing: it keeps going to see how the header copes when a project describes itself in one very long sentence instead of a short phrase.",
+  "description": [
+    "This is a stress fixture, not a sample project. It exists only to check that the layout survives a project with a very long name, a long tagline, long paragraphs, many tags and a long timeline. It is built only when GUILD_EXTRA_PROJECT_DIR points at this folder.",
+    "A second paragraph that is long enough to test the measure of the text column. Good typography limits line length so that the eye can find the start of the next line. This paragraph should wrap at a comfortable width on every screen size and should never run edge to edge on a wide monitor. It also contains a very long unbroken string to test overflow handling: https://example.com/a/very/long/path/that/has/no/spaces/anywhere/in/it/at/all/whatsoever/so/it/must/wrap/somewhere.",
+    "A third paragraph, because three is more than two and the spacing between paragraphs should stay even however many there are."
+  ],
+  "capabilities": [
+    "A capability with a fairly long description that should wrap onto a second line on narrow screens without the marker moving",
+    "Short one",
+    "Another capability that is long enough to wrap on a phone but not on a desktop, which is exactly the kind of thing that looks fine until it does not"
+  ],
+  "category": "Experimental software",
+  "status": "maintenance",
+  "tags": [
+    "TypeScript",
+    "A-Very-Long-Technology-Name-Without-Spaces",
+    "PostgreSQL",
+    "Redis",
+    "HTMX",
+    "Docker",
+    "GitHub Actions"
+  ],
+  "accent": "#c9a0dc",
+  "website_url": "https://example.com",
+  "documentation_url": "https://example.com/docs",
+  "created_on": "2024-01-31",
+  "published_on": "2026-11-20",
+  "as_of": "2026-12-28",
+  "creator": {
+    "name": "Sample creator",
+    "bio": "A long biography paragraph for the creator card, to check that the card grows in an orderly way when there is a lot to say about the person behind the project, instead of overflowing or clipping the text in some way."
+  },
+  "repository": {
+    "owner": "a-very-long-organisation-name-for-testing",
+    "name": "an-extremely-long-repository-name-used-for-layout-testing-purposes",
+    "url": "https://github.com/a-very-long-organisation-name-for-testing/an-extremely-long-repository-name-used-for-layout-testing-purposes",
+    "primary_language": "TypeScript",
+    "languages": [
+      { "name": "TypeScript", "percent": 61.4 },
+      { "name": "Python", "percent": 22.3 },
+      { "name": "Shell", "percent": 9.1 },
+      { "name": "HTML", "percent": 4.2 },
+      { "name": "CSS", "percent": 3.0 }
+    ],
+    "stars": 128934,
+    "forks": 9021,
+    "contributors": 214,
+    "archived": false,
+    "last_synced_on": "2026-12-28",
+    "last_activity_on": "2024-02-29"
+  },
+  "releases": [
+    {
+      "version": "10.15.33-beta.1",
+      "name": "A release with a very long name to see how it fits in the latest release card",
+      "published_on": "2024-02-20",
+      "url": "https://github.com/a/b/releases/tag/v10.15.33-beta.1",
+      "notes": [
+        "A release note that is long enough to wrap onto several lines in the latest release card, which is narrow, to check the line height and spacing between items",
+        "Short note",
+        "Another long note to be sure the list stays readable when every item wraps"
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "kind": "dev_log",
+      "date": "2026-12-02",
+      "title": "A development log with an unusually long title that has to wrap somewhere and should keep its hierarchy when it does",
+      "excerpt": "An excerpt that is long enough to fill several lines in the timeline column and then some, so that the spacing between the title, the excerpt and the next entry can be judged on a long entry rather than a short one."
+    },
+    {
+      "kind": "release",
+      "date": "2026-11-28",
+      "version": "10.15.33-beta.1",
+      "title": "A release with a very long name to see how it fits in the timeline as well as in the card",
+      "excerpt": "Release notes excerpt that is quite long and wraps.",
+      "url": "https://github.com/a/b/releases/tag/v10.15.33-beta.1"
+    },
+    {
+      "kind": "changelog",
+      "date": "2026-11-27",
+      "title": "Changelog updated for a version with a long number",
+      "url": "https://github.com/a/b/blob/main/CHANGELOG.md"
+    },
+    {
+      "kind": "activity",
+      "date": "2026-11-20",
+      "title": "Repository activity",
+      "days": 7,
+      "commits": 1284,
+      "contributors": 96
+    },
+    { "kind": "milestone", "date": "2026-10-05", "title": "Ten thousand users" },
+    { "kind": "announcement", "date": "2026-09-01", "title": "An announcement" },
+    { "kind": "dev_log", "date": "2026-08-15", "title": "Another log" },
+    {
+      "kind": "dev_log",
+      "date": "2026-08-14",
+      "title": "Two entries on consecutive days to check spacing"
+    },
+    { "kind": "dev_log", "date": "2026-08-14", "title": "Two entries on the same day" },
+    {
+      "kind": "release",
+      "date": "2026-07-01",
+      "version": "10.0.0",
+      "title": "Ten",
+      "url": "https://github.com/a/b/releases/tag/v10.0.0"
+    },
+    {
+      "kind": "release",
+      "date": "2025-07-01",
+      "version": "9.0.0",
+      "title": "Nine",
+      "url": "https://github.com/a/b/releases/tag/v9.0.0"
+    },
+    {
+      "kind": "release",
+      "date": "2024-07-01",
+      "version": "8.0.0",
+      "title": "Eight",
+      "url": "https://github.com/a/b/releases/tag/v8.0.0"
+    },
+    {
+      "kind": "release",
+      "date": "2024-03-01",
+      "version": "7.2.1",
+      "title": "Seven",
+      "url": "https://github.com/a/b/releases/tag/v7.2.1"
+    },
+    {
+      "kind": "milestone",
+      "date": "2024-02-29",
+      "title": "Last activity before the project went quiet"
+    }
+  ],
+  "screenshots": [
+    {
+      "caption": "First placeholder with a long caption that wraps onto another line to check the caption spacing under the frame"
+    },
+    { "caption": "Second" },
+    { "caption": "Third" },
+    { "caption": "Fourth" }
+  ]
+}

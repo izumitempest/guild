@@ -12,7 +12,17 @@ export function sampleProjects() {
     .map((name) => JSON.parse(readFileSync(path.join(dataDir, name), 'utf8')));
 }
 
-export const PROJECT_PATHS = sampleProjects().map((project) => `/projects/${project.slug}/`);
+/** Pages that exist in the current build. Read from the build output so the
+    layout test fixture is covered when the build includes it. */
+function builtProjectPaths() {
+  const index = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '../dist/projects-index.json',
+  );
+  return JSON.parse(readFileSync(index, 'utf8')).map((slug) => `/projects/${slug}/`);
+}
+
+export const PROJECT_PATHS = builtProjectPaths();
 
 /** Real (non-sample) pages. */
 export const DOCUMENT_PATHS = ['/privacy/', '/subscriptions/'];

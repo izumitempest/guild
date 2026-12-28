@@ -32,8 +32,14 @@
     "url": "https://github.com/sample-owner/persimmon",
     "primary_language": "GDScript",
     "languages": [
-      { "name": "GDScript", "percent": 88.2 },
-      { "name": "C#", "percent": 11.8 }
+      {
+        "name": "GDScript",
+        "percent": 88.2
+      },
+      {
+        "name": "C#",
+        "percent": 11.8
+      }
     ],
     "stars": 640,
     "forks": 22,
@@ -45,14 +51,14 @@
   "releases": [
     {
       "version": "1.0.1",
-      "name": null,
+      "name": "Night 31 fix",
       "published_on": "2026-05-02",
       "url": "https://github.com/sample-owner/persimmon/releases/tag/v1.0.1",
       "notes": ["Fixed a soft lock in night 31", "Controller prompts match the connected device"]
     },
     {
       "version": "1.0.0",
-      "name": null,
+      "name": "All forty nights",
       "published_on": "2026-04-10",
       "url": "https://github.com/sample-owner/persimmon/releases/tag/v1.0.0",
       "notes": ["All forty nights", "Linux build"]
@@ -69,7 +75,7 @@
       "kind": "release",
       "date": "2026-05-02",
       "version": "1.0.1",
-      "title": "Persimmon 1.0.1",
+      "title": "Night 31 fix",
       "excerpt": "Fixed a soft lock in night 31, and controller prompts now match the connected device.",
       "url": "https://github.com/sample-owner/persimmon/releases/tag/v1.0.1"
     },
@@ -83,7 +89,7 @@
       "kind": "release",
       "date": "2026-04-10",
       "version": "1.0.0",
-      "title": "Persimmon 1.0.0",
+      "title": "All forty nights",
       "excerpt": "All forty nights, with a Linux build.",
       "url": "https://github.com/sample-owner/persimmon/releases/tag/v1.0.0"
     },
@@ -95,6 +101,8 @@
     }
   ],
   "screenshots": [
-    { "caption": "A night train at a station. A real page shows an actual screenshot here." }
+    {
+      "caption": "A night train at a station. A real page shows an actual screenshot here."
+    }
   ]
 }

@@ -141,3 +141,102 @@ Everything that needs the real Buttondown account: that the confirmation email
 is sent and arrives, what the confirmation click lands on, subscriber states
 and tags in the dashboard, unsubscribe, and one address following several
 projects. Also not verified: deployment to Cloudflare Pages.
+
+## Visual review
+
+### Method
+
+- `npm run build:p0`, then `node phase0/scripts/capture-visual-qa.mjs --date
+2026-12-28`. The script serves the built site with the test server (real
+  pages, real endpoint, Buttondown stand-in), opens each page in headless
+  Chromium at 1440×900, 1280×800, 768×1024, 390×844 and 360×800, waits for the
+  fonts, and saves a first-screen and a whole-page screenshot for each. It also
+  saves six screenshots of the email form's states.
+- The stress fixture (`phase0/tests/fixtures/stress-test.json`) is built only
+  for tests. I captured it separately: `npm run build:p0:test`, then the same
+  script with `--only /projects/stress-test/`.
+- I opened the screenshots as contact sheets (several viewports in one image),
+  then opened the places I changed again as element screenshots and as crops
+  from the stored captures.
+- `artifacts/visual-qa/2026-12-28/` holds the final captures (96 PNG files and
+  `manifest.json`, 8.3 MB), and `REVIEW.md` records every page, viewport and
+  state inspected, every problem and fix, and the limits of the review.
+
+### Problems found and fixed
+
+Found in the first capture:
+
+1. Sideways scrolling on phones from a long unbroken address and a long tag
+   (fixture). Fix: `overflow-wrap: anywhere` on the body.
+2. "Timeline" split into "Timeli" and "ne" on phones. Fix: section heading and
+   note stack under 720 px; the heading no longer shrinks.
+3. A "/" left at the start of a line in the facts above a project name on
+   phones. Fix: facts stacked and separators hidden under 560 px.
+4. Sample banner too tall. Shorter text.
+5. On the home page list, "sample page" read as part of the description on
+   phones. It is now a caption above the name.
+6. Release titles repeated the version number. Sample releases now have
+   descriptive titles.
+7. No colour for a fifth repository language. Added.
+8. "Follow by email" heading with a very long project name. Says "Follow this
+   project by email" when the name is longer than 24 characters.
+9. The address in the success message was not set apart. Now bold.
+10. The status page without JavaScript had no Guild mark. Added.
+
+Found when I opened the second capture:
+
+11. The activity entry's line "23 commits · 2 contributors · over 7 days" left
+    a "·" at the end of a line on phones (Ferroline, Loam, Mossbank, fixture).
+    Fix: no separators; each count stays on one line, so a wrap falls between
+    counts.
+12. The same line had the browser's default 40 px list indentation, and
+    fixing 11 brought back default bullets. Fix: plain row, aligned with the
+    title, no bullets. Still a list for screen readers.
+13. On the notices, "Email subscription notice /" was left at the end of a line
+    at 360 px. Fix: type and draft note on separate lines under 720 px, slash
+    hidden.
+14. The home list could show the same fault. Slash hidden under 720 px.
+15. The footer year was typed into the templates. The build fills it in from
+    the build date; a unit test checks it.
+
+Problems 11 to 14 are covered by a new browser test that runs at all five
+sizes. Problem 15 by a unit test.
+
+### Mistakes during the fixes
+
+- Renaming a style class for problem 13, I renamed the rule that styles the
+  "This is a draft" box instead of my new rule, which removed its border and
+  background. An existing browser test failed and a computed-style check in the
+  browser confirmed it. Restored and gave the new line its own class.
+- After the fix for problem 12 I cropped screenshots from before the new
+  capture, so the crop showed the old state. Captured again and re-checked.
+
+### Commands run and results (final code)
+
+| Command                                                                                  | Result                                                                                                           |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `npm run lint`                                                                           | Passed                                                                                                           |
+| `npm run build:p0` then `npm run validate:html:p0`                                       | Passed (8 pages)                                                                                                 |
+| `node --test "phase0/tests/unit/*.test.mjs"`                                             | **47 passed**, 0 failed, 0 skipped                                                                               |
+| `npm run build:p0:test` then `npx playwright test --config phase0/playwright.config.mjs` | **77 passed**, 0 failed, 0 skipped (45 render tests at five widths, 5 separator tests, 15 form tests, 12 others) |
+| `node phase0/scripts/capture-visual-qa.mjs --date 2026-12-28`                            | 46 captures; no page wider than the viewport, no console error, no failed request                                |
+| Same with `--only /projects/stress-test/`                                                | 5 captures; same result                                                                                          |
+| Accessibility (axe, WCAG 2.0/2.1 A and AA, in the browser tests)                         | No critical or serious violation on any page                                                                     |
+
+`html-validate` on a build that includes the stress fixture reports one error:
+the fixture's `<title>` is longer than 70 characters. That is deliberate (the
+fixture has an extremely long name), so validation runs on the normal build.
+
+Viewports inspected: 1440×900, 1280×800, 768×1024, 390×844, 360×800. Pages
+inspected: home, Ferroline, Loam, Mossbank, Persimmon, Tideglass, privacy
+notice, subscription notice, stress fixture; form states: empty, success,
+already subscribed, rate limited, provider failure (desktop and phone), status
+page without JavaScript. Screenshots: `artifacts/visual-qa/2026-12-28/`.
+Record: `artifacts/visual-qa/2026-12-28/REVIEW.md`.
+
+### Limits
+
+Headless Chromium only; dark theme only; the form's states come from a stand-in
+for Buttondown, not from Buttondown; whole-page images were inspected at reduced
+size after palette reduction; whole pages at 360 px were covered by the
+automated overflow and accessibility checks but not opened as images.

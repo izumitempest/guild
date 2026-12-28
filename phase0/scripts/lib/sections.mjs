@@ -253,7 +253,13 @@ export function timeline(project) {
 
 /* ------------------------------------------------------------ repository */
 
-const LANG_COLOURS = ['var(--accent)', 'var(--info)', 'var(--brass)', 'var(--text-faint)'];
+const LANG_COLOURS = [
+  'var(--accent)',
+  'var(--info)',
+  'var(--brass)',
+  'var(--text-faint)',
+  'var(--status-completed)',
+];
 
 function repositoryPanel(project) {
   const repo = project.repository;
@@ -378,7 +384,9 @@ export function creator(project) {
 export function subscribe(project) {
   return `
     <section class="container subscribe" id="subscribe" aria-labelledby="subscribe-title">
-      <h2 class="subscribe__title" id="subscribe-title">Follow ${esc(project.name)} by email</h2>
+      <h2 class="subscribe__title" id="subscribe-title">
+        Follow ${esc(project.name.length > 24 ? 'this project' : project.name)} by email
+      </h2>
       <p class="subscribe__note">
         Get an email when ${esc(project.name)} publishes a development log or ships a release.
         No account needed. We send you a confirmation email first, and you are only subscribed

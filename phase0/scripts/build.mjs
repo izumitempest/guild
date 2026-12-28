@@ -9,8 +9,10 @@
  * that ships with a raw marker in it is a broken page.
  *
  * Environment:
- *   SITE_URL            optional absolute base URL for canonical and social
- *                       links. When unset those tags are left out of the pages.
+ *   SITE_URL                 optional absolute base URL for canonical and social
+ *                            links. When unset those tags are left out.
+ *   GUILD_EXTRA_PROJECT_DIR  optional directory of extra project files, used
+ *                            only for layout testing (see tests/fixtures).
  */
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -56,13 +58,17 @@ async function read(rel) {
   return readFile(path.join(ROOT, rel), 'utf8');
 }
 
+/** The year a build runs in, for the footer. Rebuilt sites never show a stale year. */
+const BUILD_YEAR = String(new Date().getUTCFullYear());
+
 /** Replace {{token}} markers with escaped values. Throws if any are left. */
 function fillTokens(html, tokens, label) {
+  const values = { year: BUILD_YEAR, ...tokens };
   let out = html.replace(/\{\{(\w+)\}\}/g, (_match, name) => {
-    if (!Object.hasOwn(tokens, name)) {
+    if (!Object.hasOwn(values, name)) {
       throw new Error(`${label}: template uses {{${name}}} but no value was provided`);
     }
-    return esc(tokens[name]);
+    return esc(values[name]);
   });
   const leftover = out.match(/\{\{\w+\}\}/);
   if (leftover) throw new Error(`${label}: unresolved token "${leftover[0]}"`);
@@ -153,8 +159,7 @@ async function buildPages(projects, pageTemplate, indexTemplate, documentTemplat
     { head: indexHead, projects: projectIndex(projects) },
     'index',
   );
-  // The home page template has no {{tokens}}; run the leftover check anyway.
-  fillTokens(index, {}, 'index');
+  index = fillTokens(index, {}, 'index');
   await writeFile(path.join(DIST, 'index.html'), index);
   built += 1;
 
@@ -173,6 +178,18 @@ async function main() {
     console.warn('SITE_URL is not set: canonical and social URLs are left out of the pages.');
   }
   const projects = await loadProjects(path.join(ROOT, 'data', 'projects'));
+  // Test fixtures (long names, many entries) can be added for layout checks.
+  // They are never part of a normal build.
+  if (process.env.GUILD_EXTRA_PROJECT_DIR) {
+    const extra = await loadProjects(path.resolve(ROOT, process.env.GUILD_EXTRA_PROJECT_DIR));
+    for (const project of extra) {
+      if (projects.some((existing) => existing.slug === project.slug)) {
+        throw new Error(`duplicate slug "${project.slug}" in GUILD_EXTRA_PROJECT_DIR`);
+      }
+      projects.push(project);
+    }
+    console.warn(`GUILD_EXTRA_PROJECT_DIR is set: including ${extra.length} test project(s).`);
+  }
   const [pageTemplate, indexTemplate, documentTemplate] = await Promise.all([
     read('templates/page.html'),
     read('templates/index.html'),
@@ -187,6 +204,16 @@ async function main() {
   await cp(path.join(ROOT, 'assets'), path.join(DIST, 'assets'), { recursive: true });
   await buildCss();
   const pages = await buildPages(projects, pageTemplate, indexTemplate, documentTemplate);
+
+  // A plain list of the projects that were built, for tools and tests.
+  await writeFile(
+    path.join(DIST, 'projects-index.json'),
+    `${JSON.stringify(
+      projects.map((project) => project.slug),
+      null,
+      2,
+    )}\n`,
+  );
 
   // Every Phase 0 page uses sample data, so every page stays out of search
   // indexes. This is removed only when real project pages replace the samples.

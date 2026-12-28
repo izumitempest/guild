@@ -132,6 +132,22 @@ async function buildDocuments(documentTemplate) {
   return built;
 }
 
+/** The page a host shows for an address that does not exist. Cloudflare Pages
+ * answers 200 with the home page for unknown addresses unless there is a
+ * 404.html; with one, it answers 404 with this page. The Node adapter serves
+ * the same file. */
+async function buildNotFound(documentTemplate) {
+  const body = await read('templates/not-found.html');
+  const meta = {
+    title: 'Page not found — Guild',
+    description: 'There is no page at this address.',
+  };
+  // No canonical or social address: a page that does not exist has none.
+  let html = fillSections(documentTemplate, { head: '', page: body }, '404');
+  html = fillTokens(html, meta, '404');
+  await writeFile(path.join(DIST, '404.html'), html);
+}
+
 async function buildPages(projects, pageTemplate, indexTemplate, documentTemplate) {
   let built = 0;
 
@@ -146,6 +162,7 @@ async function buildPages(projects, pageTemplate, indexTemplate, documentTemplat
   }
 
   built += await buildDocuments(documentTemplate);
+  await buildNotFound(documentTemplate);
 
   const indexHead = headLinks({
     siteUrl: SITE_URL,

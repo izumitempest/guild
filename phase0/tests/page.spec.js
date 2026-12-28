@@ -1,6 +1,12 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { DOCUMENT_PATHS, PAGES, PROJECT_PATHS, sampleProjects } from './helpers.js';
+import {
+  DOCUMENT_PATHS,
+  PAGES,
+  PROJECT_PATHS,
+  measureSidewaysOverflow,
+  sampleProjects,
+} from './helpers.js';
 import { VIEWPORTS } from './helpers.js';
 
 for (const path of PAGES) {
@@ -29,10 +35,11 @@ for (const path of PAGES) {
       await expect(page.locator('header.masthead')).toBeVisible();
       await expect(page.locator('footer.site-footer')).toBeVisible();
 
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(overflow, 'page is wider than the viewport').toBeLessThanOrEqual(0);
+      const overflow = await page.evaluate(measureSidewaysOverflow);
+      expect(
+        overflow.px,
+        `page is wider than the viewport (${overflow.element})`,
+      ).toBeLessThanOrEqual(1);
 
       const html = await page.content();
       expect(html).not.toContain('{{');
@@ -42,6 +49,22 @@ for (const path of PAGES) {
     });
   }
 }
+
+test('the overflow check itself notices content that sticks out', async ({ page }) => {
+  await page.goto('/');
+  expect((await page.evaluate(measureSidewaysOverflow)).px).toBeLessThanOrEqual(1);
+
+  await page.evaluate(() => {
+    const wide = document.createElement('div');
+    wide.className = 'too-wide-for-testing';
+    wide.style.width = '40px';
+    wide.style.marginLeft = '100vw';
+    document.body.appendChild(wide);
+  });
+  const after = await page.evaluate(measureSidewaysOverflow);
+  expect(after.px).toBeGreaterThan(20);
+  expect(after.element).toContain('too-wide-for-testing');
+});
 
 test('the skip link is the first thing that receives keyboard focus', async ({ page }) => {
   await page.goto('/projects/ferroline/');
@@ -178,10 +201,39 @@ test('a project whose repository is archived shows that separately from its stat
   );
 });
 
+test('an address that does not exist gets a real 404 page', async ({ page }) => {
+  const errors = [];
+  page.on('console', (msg) => msg.type() === 'error' && errors.push(msg.text()));
+  page.on('pageerror', (err) => errors.push(String(err)));
+
+  const response = await page.goto('/no-such-page/');
+  expect(response?.status()).toBe(404);
+  await expect(page.locator('h1')).toHaveText('There is no page at this address');
+  await expect(page.locator('header.masthead')).toBeVisible();
+  await expect(page.locator('footer.site-footer')).toBeVisible();
+  await expect(page.locator('main a.btn[href="/"]')).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+
+  const accessibility = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  const serious = accessibility.violations.filter(({ impact }) =>
+    ['critical', 'serious'].includes(impact),
+  );
+  expect(serious).toEqual([]);
+  // The browser notes the 404 status itself in the console. That is the only
+  // message allowed: nothing else on the page may fail.
+  expect(errors.filter((message) => !message.includes('404'))).toEqual([]);
+});
+
 test('no page has critical or serious accessibility violations', async ({ page }) => {
   for (const path of PAGES) {
     await page.goto(path);
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    // WCAG 2.0 and 2.1, level A and AA.
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
     const serious = results.violations.filter(
       (violation) => violation.impact === 'critical' || violation.impact === 'serious',
     );

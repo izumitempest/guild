@@ -306,6 +306,14 @@ test('a normal build contains exactly the sample projects and no test fixture', 
   assert.equal(withFixture.length, 6);
   assert.ok(withFixture.includes('stress-test'));
 
+  // A host needs 404.html to answer 404 for unknown addresses.
+  const notFound = readFileSync(path.join(root, 'dist', '404.html'), 'utf8');
+  assert.match(notFound, /<h1>There is no page at this address<\/h1>/);
+  assert.match(notFound, /name="robots" content="noindex, nofollow"/);
+  assert.doesNotMatch(notFound, /rel="canonical"/, 'a missing page has no canonical address');
+  assert.doesNotMatch(notFound, /og:url/, 'a missing page has no social address');
+  assert.doesNotMatch(notFound, /\{\{/, 'unresolved token in the 404 page');
+
   // Leave a normal build behind for the browser tests.
   build();
 });

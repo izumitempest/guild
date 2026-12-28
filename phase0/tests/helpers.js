@@ -27,7 +27,11 @@ export const PROJECT_PATHS = builtProjectPaths();
 /** Real (non-sample) pages. */
 export const DOCUMENT_PATHS = ['/privacy/', '/subscriptions/'];
 
-export const PAGES = ['/', ...PROJECT_PATHS, ...DOCUMENT_PATHS];
+/** The page a host shows for an address that does not exist. It is checked like
+ * every other page; a separate test covers the 404 status itself. */
+export const NOT_FOUND_PATH = '/404.html';
+
+export const PAGES = ['/', ...PROJECT_PATHS, ...DOCUMENT_PATHS, NOT_FOUND_PATH];
 
 /* The five sizes every page is checked at. */
 export const VIEWPORTS = {
@@ -41,3 +45,51 @@ export const VIEWPORTS = {
 export const WIDTHS = Object.fromEntries(
   Object.entries(VIEWPORTS).map(([name, viewport]) => [name, viewport.width]),
 );
+
+/**
+ * Runs inside the page. Returns how far, in pixels, any content sticks out to
+ * the right of the page's layout area, and the element that sticks out most.
+ *
+ * This is stricter than comparing the document's scrollWidth with its
+ * clientWidth: in some browsers those two differ by the width of the vertical
+ * scrollbar even on a correct page, which hides small overflows. Here every
+ * element's box, and its text, is compared with the right edge of the layout.
+ * Content inside an element that clips or scrolls horizontally is ignored,
+ * because it cannot make the page wider.
+ *
+ * @returns {{px: number, element: string}}
+ */
+export function measureSidewaysOverflow() {
+  const rootElement = document.documentElement;
+  const root = rootElement.getBoundingClientRect().right;
+
+  /** True when an ancestor clips or scrolls its content sideways. */
+  function clipped(el) {
+    for (let node = el.parentElement; node && node !== rootElement; node = node.parentElement) {
+      if (getComputedStyle(node).overflowX !== 'visible') return true;
+    }
+    return false;
+  }
+
+  function describe(el) {
+    const classes = typeof el.className === 'string' ? el.className : (el.className?.baseVal ?? '');
+    return `${el.tagName.toLowerCase()}${classes ? `.${classes.trim().split(/\s+/).join('.')}` : ''}`;
+  }
+
+  let px = 0;
+  let element = '';
+  for (const el of document.querySelectorAll('body *')) {
+    if (clipped(el)) continue;
+    const box = el.getBoundingClientRect();
+    if (box.width === 0 && box.height === 0) continue;
+    // Text can stick out of its own box unless the box clips it.
+    const clipsItself = getComputedStyle(el).overflowX !== 'visible';
+    const textRight = clipsItself ? box.right : box.left + el.scrollWidth - el.scrollLeft;
+    const over = Math.max(box.right, textRight) - root;
+    if (over > px) {
+      px = over;
+      element = describe(el);
+    }
+  }
+  return { px, element };
+}

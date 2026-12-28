@@ -49,47 +49,21 @@ the repository.
 | `BUTTONDOWN_FORWARD_IP` | No       | Leave unset (off). Set to `1` only if you decide to pass the visitor's IP address to Buttondown; see "Decisions for you" below.                                              |
 | `BUTTONDOWN_COLLISION`  | No       | Leave unset. See "Decisions for you" below before setting it to `add`.                                                                                                       |
 
-#### Option A: Cloudflare Pages
+#### Where to put them
 
-The CI workflow already targets Cloudflare Pages for the first attempt's site.
+The exact steps, what was checked and what was not are in
+`deployment.md`. In short:
 
-1. In Cloudflare, create a Pages project connected to this repository (or
-   create it directly with Wrangler, see step 4).
-2. Build settings for the project:
+- **Cloudflare Pages:** deploy with Wrangler from the `phase0/` folder, because
+  that is where the email endpoint lives as a Pages Function
+  (`phase0/functions/`). The settings are stored with
+  `npx wrangler@4 pages secret put <NAME> --project-name <project-name>`.
+- **Any machine with Node:** pass them as environment variables to
+  `node phase0/scripts/serve.mjs`.
 
-   | Setting                | Value                                              |
-   | ---------------------- | -------------------------------------------------- |
-   | Root directory         | `/` (the repository root, where `package.json` is) |
-   | Build command          | `npm ci && npm run build:p0`                       |
-   | Build output directory | `phase0/dist`                                      |
-
-3. Add the environment variables above to the project (Settings → Variables
-   and Secrets). Mark `BUTTONDOWN_API_KEY` as a secret.
-4. Or deploy from your machine without connecting the repository:
-
-   ```sh
-   npm ci
-   npm run build:p0
-   cd phase0
-   npx wrangler@4 pages deploy dist --project-name <your-pages-project-name>
-   ```
-
-   Wrangler picks up `phase0/functions/` automatically as Pages Functions, so
-   `/api/subscribe` works. The `_headers` file in the build output keeps every
-   page out of search indexes.
-
-#### Option B: any machine that runs Node
-
-```sh
-npm ci
-npm run build:p0
-PORT=8080 SITE_URL=https://guild-preview.example BUTTONDOWN_API_KEY=... \
-  npm run serve:p0
-```
-
-This runs `phase0/scripts/serve.mjs`, which serves the pages and the same
-endpoint in one process. Put HTTPS in front of it. It is meant for a small
-pilot.
+In both cases the endpoint was run locally without a key and answered "Email
+following is not connected yet". It has not been run on Cloudflare with a real
+key.
 
 ### 3. Check it is connected
 

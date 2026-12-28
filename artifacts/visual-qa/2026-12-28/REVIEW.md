@@ -56,17 +56,18 @@ first screen was inspected at both sizes; the whole page at 1440.
 File names follow `<page>-<viewport>-viewport.png` and
 `<page>-<viewport>-full.png`.
 
-| Page                                    | File prefix            | First screen at | Whole page at            | Result |
-| --------------------------------------- | ---------------------- | --------------- | ------------------------ | ------ |
-| Home                                    | `home`                 | all five        | 1440, 768, 390           | Pass   |
-| Ferroline (sample, in development)      | `projects-ferroline`   | all five        | 1440, 768, 390           | Pass   |
-| Loam (sample, maintenance)              | `projects-loam`        | all five        | 1440, 768, 390           | Pass   |
-| Mossbank (sample, no development logs)  | `projects-mossbank`    | all five        | 1440, 768, 390           | Pass   |
-| Persimmon (sample, archived repository) | `projects-persimmon`   | all five        | 1440, 768, 390           | Pass   |
-| Tideglass (sample, no repository)       | `projects-tideglass`   | all five        | 1440, 768, 390           | Pass   |
-| Privacy notice                          | `privacy`              | all five        | 1440, 768, 390           | Pass   |
-| Email subscription notice               | `subscriptions`        | all five        | 1440, 768, 390           | Pass   |
-| Stress fixture (test only, see below)   | `projects-stress-test` | all five        | 1440, 768 (reduced), 390 | Pass   |
+| Page                                    | File prefix            | First screen at     | Whole page at            | Result |
+| --------------------------------------- | ---------------------- | ------------------- | ------------------------ | ------ |
+| Home                                    | `home`                 | all five            | 1440, 768, 390           | Pass   |
+| Ferroline (sample, in development)      | `projects-ferroline`   | all five            | 1440, 768, 390           | Pass   |
+| Loam (sample, maintenance)              | `projects-loam`        | all five            | 1440, 768, 390           | Pass   |
+| Mossbank (sample, no development logs)  | `projects-mossbank`    | all five            | 1440, 768, 390           | Pass   |
+| Persimmon (sample, archived repository) | `projects-persimmon`   | all five            | 1440, 768, 390           | Pass   |
+| Tideglass (sample, no repository)       | `projects-tideglass`   | all five            | 1440, 768, 390           | Pass   |
+| Privacy notice                          | `privacy`              | all five            | 1440, 768, 390           | Pass   |
+| Email subscription notice               | `subscriptions`        | all five            | 1440, 768, 390           | Pass   |
+| Stress fixture (test only, see below)   | `projects-stress-test` | all five            | 1440, 768 (reduced), 390 | Pass   |
+| Page not found (added later, see below) | `404`                  | 1440, 768, 390, 360 | not opened separately    | Pass   |
 
 The whole pages at 360 were not opened on their own. The 360 first screen of
 every page was opened, and the automated checks below cover the whole page at 360.
@@ -86,7 +87,14 @@ States of the email form, all on the Ferroline page:
 The browser's own message for an empty or malformed address is covered by an
 automated test and was not captured as a picture.
 
-### The stress fixture
+### The page for an address that does not exist
+
+The "not found" page was added after the review above, when the site was run
+in Cloudflare's local runtime and an unknown address turned out to return the
+home page with status 200. Its first screens were inspected at 1440, 768, 390
+and 360 px (`404-<viewport>-viewport.png`). The 1280 first screen and the
+whole-page captures were saved but not opened. The automated checks (no
+overflow, no console error, axe with WCAG 2.0 and 2.1 rules) pass for it.
 
 `projects-stress-test` is not a sample project and is never built into the
 site. It exists only to check the layout against a very long name, a long
@@ -98,17 +106,25 @@ of the problems below were only visible on that page.
 
 ## Automated results for the final captures
 
-From `manifest.json` (51 entries: 45 page captures and 6 form states):
+From `manifest.json` (56 entries: 50 page captures and 6 form states):
 
 | Check                         | Result                            |
 | ----------------------------- | --------------------------------- |
-| Pages wider than the viewport | 0 of 45                           |
+| Pages wider than the viewport | 0 of 50                           |
 | Browser console errors        | 0                                 |
 | Failed network requests       | 0                                 |
 | Longest page                  | 10,007 px (stress fixture at 360) |
 
-On the same code, in the same session: lint passed, HTML validation passed,
-47 unit tests passed, 77 browser tests passed (0 failed, 0 skipped). The
+"Pages wider than the viewport" is measured element by element: every box and
+every line of text is compared with the right edge of the page's layout area,
+ignoring content inside boxes that clip or scroll. The simpler check
+(`scrollWidth` minus `clientWidth`) was dropped because, in the headless
+browser used here, the two differ by the scrollbar's width on every page, which
+would hide an overflow of up to 15 px. A browser test injects a too-wide
+element and checks that the measurement reports it.
+
+On the code at the end of this review: lint passed, HTML validation passed,
+47 unit tests passed, 84 browser tests passed (0 failed, 0 skipped). The
 browser tests include an axe accessibility check (WCAG 2.0/2.1 A and AA) on
 every page, with no critical or serious violation allowed.
 
@@ -227,6 +243,7 @@ shown above it.
 
 - `manifest.json` — every capture with its page, viewport, file names,
   overflow in pixels, page height, console errors and failed requests.
-- 90 page screenshots: `<page>-<viewport>-viewport.png` and
-  `<page>-<viewport>-full.png` for 9 pages at 5 sizes.
+- 100 page screenshots: `<page>-<viewport>-viewport.png` and
+  `<page>-<viewport>-full.png` for 10 pages at 5 sizes (9 reviewed above and
+  the not-found page).
 - 6 form-state screenshots listed above.

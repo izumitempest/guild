@@ -45,7 +45,7 @@ const server = http.createServer(async (req, res) => {
     res.end();
     return;
   }
-  if (!(await serveStatic(DIST, req, res, url))) sendNotFound(res, url);
+  if (!(await serveStatic(DIST, req, res, url))) sendNotFound(res, DIST);
 });
 
 server.listen(PORT, () => {

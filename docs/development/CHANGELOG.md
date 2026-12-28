@@ -61,6 +61,16 @@ Second session (after the product owner's review). Log:
   wrapped line; the timeline's activity row indented by the browser's default
   list padding; release titles repeating the version number; the footer year
   typed into the templates.
+- Visual review tooling, fixtures and fixes: commit `e1bf77e`.
+- `404.html` in the build output. Without it Cloudflare Pages answers an
+  unknown address with the home page and status 200; with it, 404. The Node
+  adapter serves the same page.
+- The Guild link in the header no longer has a custom accessible name that
+  left out its visible text (WCAG 2.5.3, found by adding WCAG 2.1 rules to the
+  accessibility test on every page).
+- `docs/phase-0/deployment.md`: preview deployment steps for Cloudflare Pages
+  and Node, what was checked with Wrangler's local runtime, and what was not.
+- ESLint and Prettier ignore the `.wrangler/` folders Wrangler writes locally.
 
 - Development log structure under `docs/development/`: README, changelog,
   current state, open questions, known issues, a logs folder and a decisions

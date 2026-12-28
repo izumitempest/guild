@@ -3,3 +3,5 @@ docs/product-spec.md
 
 dist/
 node_modules/
+# Temporary files written by Wrangler when it runs locally.
+.wrangler/

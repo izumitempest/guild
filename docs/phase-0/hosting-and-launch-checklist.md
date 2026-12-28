@@ -8,12 +8,15 @@ Nothing on this list has been done yet unless the box is ticked.
 
 ## 1. Decisions that everything else depends on
 
-- [ ] Domain chosen and purchased (open question Q2). Until then the build uses
-      the placeholder `https://guild.example`.
-- [ ] Hosting chosen. The CI workflow already targets Cloudflare Pages for the
-      first attempt's site. The restarted site under `phase0/` has no deploy
-      configuration yet.
-- [ ] Email provider chosen and account created (open question Q1).
+- [ ] Domain chosen and purchased (open question Q2). Until then the build
+      leaves the canonical and sharing addresses out (`SITE_URL` not set) and
+      the preview lives on the host's own address.
+- [ ] Hosting chosen for the launch. Cloudflare Pages is prepared for a preview
+      (`deployment.md`). Not decided: whether the launch site is deployed by
+      Wrangler or by a GitHub-connected Pages project, which needs the email
+      endpoint's folder moved or the project's root directory changed.
+- [ ] Email account created. The provider is chosen (Buttondown, decision
+      0003); the account does not exist yet.
 - [ ] Analytics tool chosen (open question Q6). It must work without cookies or
       cross-site tracking.
 - [ ] Name of the operator and a contact address for the privacy notice.
@@ -38,8 +41,10 @@ Nothing on this list has been done yet unless the box is ticked.
 
 ## 3. Build and deploy
 
-- [ ] `npm run lint`, `npm run test:unit:p0` and `npm run test:p0` pass on the
-      commit being deployed.
+- [ ] `npm run lint` and `npm run check:p0` pass on the commit being deployed.
+      `check:p0` builds, validates the HTML and runs the unit and browser tests.
+- [ ] Preview deployed with the steps in `deployment.md`, and the checks at the
+      end of that document recorded in a log entry.
 - [ ] Build run with `SITE_URL` set to the real domain, so canonical and Open
       Graph URLs are correct.
 - [ ] Site deployed and opened in a browser from the real domain.
@@ -56,19 +61,23 @@ From spec §26.
 - [ ] Sender domain set up with SPF, DKIM and DMARC records.
 - [ ] Transactional email (confirmation, unsubscribe) and project-update email
       sent from separate identities or subdomains.
-- [ ] Double opt-in switched on at the provider.
-- [ ] The subscription form posts to the real provider endpoint. The build
-      currently refuses to run with a provider configured until the integration
-      is written.
-- [ ] Confirmation landing page and unsubscribe landing page exist.
+- [ ] Double opt-in confirmed in the Buttondown account. Buttondown's
+      documentation says it is required for every newsletter; confirm it in the
+      account settings once it exists.
+- [ ] The subscription form run against the real Buttondown account. The
+      integration is written and tested against a stand-in for Buttondown. It
+      has not been run against the real service.
+- [ ] The pages the confirmation link and the unsubscribe link land on are
+      recorded. Buttondown provides them; record their addresses.
 - [ ] Manual end-to-end test recorded in a log entry: enter an address, receive
       the confirmation email, click the link, appear as active in the provider,
       submit the same address again and see no duplicate, unsubscribe and see
       the status change.
 - [ ] Test emails received in at least two major mailbox providers.
 - [ ] Bounce and complaint handling switched on, with thresholds set.
-- [ ] Rate limiting or CAPTCHA on the subscription endpoint, or confirmed that
-      the provider provides it.
+- [ ] Abuse protection reviewed after the first real sign-ups. The endpoint has
+      a hidden field, a minimum time on page and a same-site check, and no
+      CAPTCHA. Add Cloudflare Turnstile in front of the form if abuse happens.
 
 ## 5. Measurement
 

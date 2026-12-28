@@ -144,6 +144,8 @@ projects. Also not verified: deployment to Cloudflare Pages.
 
 ## Visual review
 
+Commit: `e1bf77e`.
+
 ### Method
 
 - `npm run build:p0`, then `node phase0/scripts/capture-visual-qa.mjs --date
@@ -240,3 +242,67 @@ Headless Chromium only; dark theme only; the form's states come from a stand-in
 for Buttondown, not from Buttondown; whole-page images were inspected at reduced
 size after palette reduction; whole pages at 360 px were covered by the
 automated overflow and accessibility checks but not opened as images.
+
+## Deployment preparation
+
+No Cloudflare credentials exist in this environment, so nothing was deployed.
+Wrangler 4.177.0 was installed in a temporary folder outside the repository to
+check as much of the deployment as possible without an account.
+
+### What was checked
+
+- `wrangler pages functions build`, run from `phase0/`: the email endpoint
+  compiles as a Pages Function. Cloudflare's documentation says Wrangler
+  uploads a `functions` folder that exists where the command is run, which is
+  why the deploy steps run from `phase0/`.
+- `wrangler pages dev dist`, run from `phase0/`: the built site and the
+  endpoint running in Cloudflare's local runtime.
+
+| Request                                | Result                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| `GET /` and `GET /projects/ferroline/` | 200, `X-Robots-Tag: noindex, nofollow`                                  |
+| `GET /nope/` (first run)               | **200** (wrong: Pages serves the home page when there is no `404.html`) |
+| `GET /nope/` (after the fix)           | 404 with the Guild page                                                 |
+| `POST /api/subscribe` without a key    | 503 `not_configured`                                                    |
+| `GET /api/subscribe`                   | 405                                                                     |
+| Stylesheet, font file, preview card    | 200 with the right content type                                         |
+
+### Problem found and fixed
+
+An unknown address returned the home page with status 200. The build now
+writes `404.html` (a real page in the site's design, with a link back), and
+the Node adapter serves the same file. Unit and browser tests cover it.
+
+### Problem found by the new 404 test, and fixed
+
+The new page was the first to be checked with axe's WCAG 2.1 rules. It
+reported a serious violation that exists on every page: the Guild link in the
+header had an accessible name ("Guild, all projects") that did not contain its
+visible text ("Guild project history, made public"), which breaks the rule
+that a control's name must include the words shown (WCAG 2.5.3). The custom
+name was removed. The accessibility test on every page now includes the WCAG
+2.1 rules, and all pages pass.
+
+### Wrangler's temporary files
+
+Running Wrangler locally creates `.wrangler/` folders inside the repository.
+They are ignored by Git but made ESLint and Prettier fail. Both now ignore
+them.
+
+### Commands run
+
+```sh
+cd /tmp/wrangler-check && npm init -y && npm i wrangler@4
+cd phase0 && wrangler pages functions build --outfile /tmp/wrangler-check/fn-bundle.js
+cd phase0 && wrangler pages dev dist --port 8791 --ip 127.0.0.1
+curl … (requests in the table above)
+```
+
+### Not verified
+
+Everything that needs the account: `wrangler login`, the upload, the real
+address, settings reaching the deployed function, the real Buttondown API being
+called from Cloudflare, dashboard logs. Also not prepared: the
+GitHub-connected Pages route, because the functions folder is under `phase0/`
+and I could not confirm how the project's root directory setting interacts
+with that. Written up in `docs/phase-0/deployment.md`.

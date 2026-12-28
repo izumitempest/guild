@@ -115,7 +115,7 @@ export function createTestServer({ standin, withKey = true, fixedNow = null } = 
       res.end();
       return;
     }
-    if (!(await serveStatic(DIST, req, res, url))) sendNotFound(res, url);
+    if (!(await serveStatic(DIST, req, res, url))) sendNotFound(res, DIST);
   });
 }
 

@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
 import { createButtondownStub, createTestServer } from '../tests/support/server.mjs';
+import { measureSidewaysOverflow } from '../tests/helpers.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(ROOT, '..');
@@ -37,12 +38,23 @@ export const VIEWPORTS = {
 
 async function listPages(only) {
   const index = JSON.parse(await readFile(path.join(ROOT, 'dist', 'projects-index.json'), 'utf8'));
-  const pages = ['/', ...index.map((slug) => `/projects/${slug}/`), '/privacy/', '/subscriptions/'];
+  const pages = [
+    '/',
+    ...index.map((slug) => `/projects/${slug}/`),
+    '/privacy/',
+    '/subscriptions/',
+    '/404.html',
+  ];
   return only ? pages.filter((pathname) => only.includes(pathname)) : pages;
 }
 
 function fileName(pathname) {
-  return pathname === '/' ? 'home' : pathname.replace(/^\/|\/$/g, '').replace(/\//g, '-');
+  return pathname === '/'
+    ? 'home'
+    : pathname
+        .replace(/^\/|\/$/g, '')
+        .replace(/\.html$/, '')
+        .replace(/\//g, '-');
 }
 
 async function captureForms(browser, outDir, manifest) {
@@ -148,16 +160,16 @@ async function main() {
         const base = `${fileName(pathname)}-${name}`;
         await page.screenshot({ path: path.join(outDir, `${base}-viewport.png`) });
         await page.screenshot({ path: path.join(outDir, `${base}-full.png`), fullPage: true });
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
+        const { px: overflow, element: overflowElement } =
+          await page.evaluate(measureSidewaysOverflow);
         const height = await page.evaluate(() => document.documentElement.scrollHeight);
         manifest.push({
           page: pathname,
           viewport: name,
           file: `${base}-viewport.png`,
           full: `${base}-full.png`,
-          sidewaysOverflowPx: overflow,
+          sidewaysOverflowPx: Math.round(overflow * 10) / 10,
+          sidewaysOverflowElement: overflowElement || undefined,
           pageHeightPx: height,
           consoleErrors: errors,
           failedRequests: failed,

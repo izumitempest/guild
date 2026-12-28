@@ -7,6 +7,8 @@ export default [
       'dist/**',
       'phase0/dist/**',
       'node_modules/**',
+      // Temporary files written by Wrangler when it runs locally.
+      '.wrangler/**',
       'playwright-report/**',
       'test-results/**',
     ],

@@ -18,25 +18,25 @@ in [`docs/development/`](docs/development/).
 
 ## Repository layout
 
-| Path                         | Contents                                                                                              |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `docs/product-spec.md`       | The complete Guild product specification (source of truth)                                            |
-| `docs/phase-0/`              | Phase 0 guides: email setup, interview questions, measurement worksheet, hosting and launch checklist |
-| `docs/development/`          | Development log: current state, changelog, decisions, open questions, known issues                    |
-| `artifacts/visual-qa/`       | Screenshots from visual reviews, with a written record                                                |
-| `phase0/`                    | The restarted Phase 0 site: project data, templates, styles, build script, email endpoint and tests   |
-| `src/`, `scripts/`, `tests/` | The first Phase 0 attempt. Kept unchanged until it is retired (see decision 0001)                     |
+| Path                         | Contents                                                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `docs/product-spec.md`       | The complete Guild product specification (source of truth)                                                       |
+| `docs/phase-0/`              | Phase 0 guides: deployment, email setup, creator experiment, measurement worksheet, hosting and launch checklist |
+| `docs/development/`          | Development log: current state, changelog, decisions, open questions, known issues                               |
+| `artifacts/visual-qa/`       | Screenshots from visual reviews, with a written record                                                           |
+| `phase0/`                    | The restarted Phase 0 site: project data, templates, styles, build script, email endpoint and tests              |
+| `src/`, `scripts/`, `tests/` | The first Phase 0 attempt. Kept unchanged until it is retired (see decision 0001)                                |
 
 Inside `phase0/`:
 
-| Path                    | Contents                                                           |
-| ----------------------- | ------------------------------------------------------------------ |
-| `data/projects/*.json`  | One file per project. The pages are generated from these.          |
-| `templates/`, `styles/` | Page skeletons and the design system                               |
-| `scripts/build.mjs`     | Renders `dist/` from the data                                      |
-| `scripts/serve.mjs`     | Serves `dist/` and the email endpoint on any machine with Node     |
-| `functions/api/`        | The email endpoint, which also runs as a Cloudflare Pages Function |
-| `tests/`                | Unit tests, browser tests and the test server                      |
+| Path                    | Contents                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------- |
+| `data/projects/*.json`  | One file per project. The pages are generated from these.                             |
+| `templates/`, `styles/` | Page skeletons and the design system                                                  |
+| `scripts/build.mjs`     | Renders `dist/` from the data                                                         |
+| `scripts/serve.mjs`     | Serves `dist/` and the email endpoint on any machine with Node                        |
+| `functions/api/`        | The email endpoint, which also runs as a Cloudflare Pages Function                    |
+| `tests/`                | Unit tests, browser tests, the test server and a stress fixture that only tests build |
 
 ## Requirements
 
@@ -64,9 +64,14 @@ npm run build:og:p0         # render the social preview cards into phase0/assets
 npm run serve:p0            # serve the site and the email endpoint on :8080
 npm run test:unit:p0        # unit tests for the build and the email endpoint
 npm run test:p0             # build, then Playwright browser tests
-npm run validate:html:p0    # validate the generated HTML
-npm run check:p0            # HTML validation, unit tests and browser tests
+npm run validate:html:p0    # validate the generated HTML (run build:p0 first)
+npm run check:p0            # build, HTML validation, unit tests and browser tests
+npm run capture:visual-qa   # screenshots for a visual review, into artifacts/visual-qa/<date>/
 ```
+
+`build:p0:test` builds with one extra project, `tests/fixtures/stress-test.json`,
+that has very long names and many timeline entries. The browser tests use it.
+It is never part of a normal build.
 
 `build:p0` reads `SITE_URL` from the environment. When it is not set, canonical
 and social links are left out of the pages rather than pointing at a made-up
@@ -87,10 +92,10 @@ npm run validate:html       # validate dist/
 
 The CI workflow deploys the **first attempt's** `dist/` to Cloudflare Pages on
 pushes to `main`, when Cloudflare credentials are configured, with `noindex`
-headers. The restarted site under `phase0/` is not deployed. The steps to
-deploy it are in `docs/phase-0/hosting-and-launch-checklist.md` and
-`docs/phase-0/email-setup.md`. Switching deployment to it is a decision for the
-product owner.
+headers. The restarted site under `phase0/` is not deployed. The steps for a
+preview of it, what was checked locally and what was not, are in
+[`docs/phase-0/deployment.md`](docs/phase-0/deployment.md). Switching
+deployment to it is a decision for the product owner.
 
 ## License
 

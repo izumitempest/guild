@@ -2,7 +2,7 @@
    (a small hosting adapter) and the test server. Standard library only. */
 
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 const TYPES = {
@@ -67,20 +67,23 @@ export async function serveStatic(distDir, req, res, url) {
   return true;
 }
 
-export function sendNotFound(res, url) {
-  const body = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Not found — Guild</title><link rel="stylesheet" href="/assets/site.css"></head><body><main class="container doc"><h1>Not found</h1><p>There is no page at <code>${escapeHtml(url.pathname)}</code>.</p><p><a href="/">All projects</a></p></main></body></html>`;
-  res.writeHead(404, {
+/** Answer a request for a page that does not exist: status 404 and the built
+ * 404 page, or a plain line if that page is missing from the build. */
+export async function sendNotFound(res, distDir) {
+  const headers = {
     'Content-Type': 'text/html; charset=utf-8',
     'X-Robots-Tag': 'noindex, nofollow',
-  });
+  };
+  let body;
+  try {
+    body = await readFile(path.join(distDir, '404.html'));
+  } catch {
+    body =
+      '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Not found — Guild</title></head>' +
+      '<body><main><h1>Not found</h1><p><a href="/">All projects</a></p></main></body></html>';
+  }
+  res.writeHead(404, headers);
   res.end(body);
-}
-
-function escapeHtml(value) {
-  return String(value).replace(
-    /[&<>"']/g,
-    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
-  );
 }
 
 /** Write a web Response to a Node response object. */

@@ -240,25 +240,21 @@ test('creator-written and GitHub-imported timeline entries get different classes
 
 /* -------------------------------------------------------------- subscribe */
 
-test('with no provider configured the subscribe form is disabled and says so', () => {
+test('the email form is enabled and posts to our own endpoint', () => {
   const project = validateProject(validProject());
-  const html = subscribe(project, { subscribeEndpoint: null });
-  assert.match(html, /data-state="unconfigured"/);
-  assert.match(html, /<input[^>]*disabled/);
-  assert.match(html, /<button[^>]*disabled/);
-  assert.match(html, /not connected in this build yet/);
-  // It must never claim success.
-  assert.ok(
-    !/subscribed|you're on the list|thank you/i.test(html.replace(/only subscribed after you/, '')),
+  const html = subscribe(project);
+  assert.match(html, /<form class="subscribe__form" method="post" action="\/api\/subscribe"/);
+  assert.ok(!/<input[^>]*\sdisabled/.test(html), 'no input should be disabled');
+  assert.ok(!/<button[^>]*\sdisabled/.test(html), 'no button should be disabled');
+  assert.match(html, /<label[^>]*for="subscribe-email"[^>]*>Email address<\/label>/);
+  assert.match(
+    html,
+    /<input[^>]*id="subscribe-email"[^>]*name="email"[^>]*type="email"[^>]*required/,
   );
-});
-
-test('setting a provider endpoint makes the build refuse instead of guessing', () => {
-  const project = validateProject(validProject());
-  assert.throws(
-    () => subscribe(project, { subscribeEndpoint: 'https://example.com/subscribe' }),
-    /provider integration is not built yet/,
-  );
+  assert.match(html, /name="project" value="sample-project"/);
+  assert.match(html, /name="website"/);
+  // The copy never promises success before confirmation.
+  assert.match(html, /only subscribed\s+after you confirm/);
 });
 
 /* -------------------------------------------------------- preview cards */

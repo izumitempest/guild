@@ -18,8 +18,11 @@
     "test:headed": "npm run build && playwright test --headed",
     "build:p0": "node phase0/scripts/build.mjs",
     "build:og:p0": "node phase0/scripts/render-og.mjs",
+    "serve:p0": "node phase0/scripts/serve.mjs",
+    "validate:html:p0": "html-validate \"phase0/dist/**/*.html\"",
     "test:unit:p0": "node --test \"phase0/tests/unit/*.test.mjs\"",
-    "test:p0": "npm run build:p0 && npx playwright test --config phase0/playwright.config.mjs"
+    "test:p0": "npm run build:p0 && npx playwright test --config phase0/playwright.config.mjs",
+    "check:p0": "npm run validate:html:p0 --if-present && npm run test:unit:p0 && npm run test:p0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.1",

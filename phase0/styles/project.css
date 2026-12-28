@@ -706,17 +706,29 @@
 }
 
 .subscribe__form {
+  max-width: 36rem;
+}
+
+.subscribe__fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3);
   align-items: end;
-  max-width: 32rem;
 }
 
 @media (width >= 560px) {
-  .subscribe__form {
+  .subscribe__fields {
     grid-template-columns: minmax(0, 1fr) auto;
   }
+}
+
+.subscribe__form[data-state='submitting'] .btn {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.subscribe__form[data-state='done'] .subscribe__fields {
+  display: none;
 }
 
 .subscribe__hint {
@@ -724,6 +736,15 @@
   font-size: var(--step-0);
   color: var(--text-faint);
   max-width: 62ch;
+}
+
+/* Bots that fill every field get caught here. People never see it. */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 /* --- Discussion --- */

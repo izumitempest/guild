@@ -12,14 +12,11 @@ external account, credential or person).
 
 ### Q1. Which email provider does Phase 0 use?
 
-Status: `blocked` (needs an account, which may cost money)
+Status: `answered 2026-12-28`. Buttondown.
 
-Spec §30.4 allows "a managed double-opt-in provider or a minimal serverless
-endpoint". The first Phase 0 attempt chose Buttondown's embedded form but never
-configured an account. This choice decides how the subscribe form, the
-confirmation landing page and the unsubscribe page are built, and it cannot be
-verified without a real account. Until it is answered, the form and the
-confirmation pages are built and tested against a stub, and marked unverified.
+The integration is built (decision 0003) and described in
+`docs/phase-0/email-setup.md`. Two follow-up decisions need the real account
+before they can be settled; see Q7 and Q8.
 
 ### Q2. What is the real public domain?
 
@@ -76,6 +73,27 @@ Plausible, but nothing was configured. The choice decides what the privacy
 notice says about visit counting and how the measurement worksheet is filled
 in. Working requirement: no cookies, no cross-site tracking, no raw IP
 addresses kept.
+
+### Q7. Should the visitor's IP address be passed to Buttondown?
+
+Status: `open` (needs the account to judge)
+
+Buttondown's API docs recommend forwarding the visitor's IP address so their
+abuse checks can judge sign-ups, and warn that repeated requests from one
+server address may otherwise be blocked. Forwarding is off by default so that
+visitor IPs are not passed on. Turn it on (`BUTTONDOWN_FORWARD_IP=1`) only if
+sign-ups start being refused, and then add a line to the privacy notice.
+
+### Q8. What should happen when an address that already exists follows a second project?
+
+Status: `open` (needs the account to test)
+
+By default Buttondown refuses a subscriber who already exists, so the second
+project is not recorded for that person. Buttondown's "add" behaviour merges the
+new tag, but their docs say it can also reactivate someone who unsubscribed
+unless the request is marked unconfirmed, and the exact behaviour is unclear.
+The default (refuse) stays until steps 7 and 10 of the end-to-end test in
+`docs/phase-0/email-setup.md` have been run.
 
 ## Interpretations we are working with
 

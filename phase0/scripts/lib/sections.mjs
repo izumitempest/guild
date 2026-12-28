@@ -287,7 +287,7 @@ function repositoryPanel(project) {
 
   const latest = project.releases[0];
   const row = (term, definition) =>
-    `<li class="rows__row"><span class="rows__term">${term}</span><span class="rows__def">${definition}</span></li>`;
+    `<li class="rows__row"><span class="rows__term">${term}</span><div class="rows__def">${definition}</div></li>`;
 
   return `
       <section class="panel section--repository" aria-labelledby="repository-title">
@@ -373,40 +373,52 @@ export function creator(project) {
 
 /* --------------------------------------------------------------- subscribe */
 
-/** options.subscribeEndpoint: https URL of the double opt-in provider, or null.
-    When null the form is rendered disabled and says so. It never shows a
-    success message. */
-export function subscribe(project, { subscribeEndpoint = null } = {}) {
-  if (subscribeEndpoint === null) {
-    return `
+/** The email form. It always posts to our own endpoint; the endpoint knows
+    whether Buttondown is configured and answers honestly if it is not. */
+export function subscribe(project) {
+  return `
     <section class="container subscribe" id="subscribe" aria-labelledby="subscribe-title">
       <h2 class="subscribe__title" id="subscribe-title">Follow ${esc(project.name)} by email</h2>
       <p class="subscribe__note">
-        Get an email when ${esc(project.name)} publishes a development log or ships a release. No
-        account needed. You receive a confirmation email first and are only subscribed after you
-        confirm. Unsubscribe in one click from any email.
+        Get an email when ${esc(project.name)} publishes a development log or ships a release.
+        No account needed. We send you a confirmation email first, and you are only subscribed
+        after you confirm. Unsubscribe in one click from any email.
       </p>
-      <form class="subscribe__form" data-state="unconfigured" novalidate>
-        <div class="field">
-          <label class="field__label" for="subscribe-email">Email address</label>
-          <input class="field__input" id="subscribe-email" name="email" type="email" autocomplete="email" disabled />
+      <div class="form-status" data-subscribe-status role="status" tabindex="-1" hidden></div>
+      <form class="subscribe__form" method="post" action="/api/subscribe" data-state="idle">
+        <div class="subscribe__fields">
+          <div class="field">
+            <label class="field__label" for="subscribe-email">Email address</label>
+            <input
+              class="field__input"
+              id="subscribe-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              inputmode="email"
+              required
+              maxlength="254"
+              placeholder="you@example.com"
+              aria-describedby="subscribe-hint"
+            />
+          </div>
+          <button class="btn btn--primary" type="submit">Follow by email</button>
         </div>
-        <button class="btn btn--primary" type="submit" disabled>Follow by email</button>
+        <input type="hidden" name="project" value="${esc(project.slug)}" />
+        <input type="hidden" name="project_name" value="${esc(project.name)}" />
+        <input type="hidden" name="ts" value="" />
+        <input type="hidden" name="page_url" value="" />
+        <div class="honeypot" aria-hidden="true">
+          <label for="subscribe-website">Leave this field empty</label>
+          <input id="subscribe-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <p class="subscribe__hint" id="subscribe-hint">
+          Email is sent through Buttondown, our email provider. Read the
+          <a href="/subscriptions/">email subscription notice</a> and the
+          <a href="/privacy/">privacy notice</a>.
+        </p>
       </form>
-      <p class="subscribe__hint" role="note">
-        Email following is not connected in this build yet. The form will work once the email
-        provider is set up. Read how it will work in the
-        <a href="/subscriptions/">email subscription notice</a>.
-      </p>
     </section>`;
-  }
-
-  // The provider is an open question (Q1 in OPEN-QUESTIONS.md). Until it is
-  // answered there is no honest way to render a working form, so refuse to
-  // build rather than guess at a provider's field names.
-  throw new Error(
-    'A subscribe endpoint was configured but the provider integration is not built yet (open question Q1).',
-  );
 }
 
 /* -------------------------------------------------------------- discussion */
@@ -454,7 +466,7 @@ export function projectIndex(projects) {
 }
 
 /** Sections in template order. */
-export function renderSections(project, options) {
+export function renderSections(project) {
   return {
     hero: hero(project),
     pulse: pulse(project),
@@ -463,7 +475,29 @@ export function renderSections(project, options) {
     repository: repository(project),
     release: release(project),
     creator: creator(project),
-    subscribe: subscribe(project, options),
+    subscribe: subscribe(project),
     discussion: discussion(project),
   };
+}
+
+/** Canonical and social links for the page head. Returns an empty string
+    until a real site address is configured, so the build never publishes a
+    made-up domain. */
+export function headLinks({ siteUrl, path, title, description, image = null }) {
+  if (!siteUrl) return '';
+  const url = new URL(path, `${siteUrl}/`).href;
+  return [
+    `<link rel="canonical" href="${esc(url)}" />`,
+    `<meta property="og:url" content="${esc(url)}" />`,
+    `<meta property="og:title" content="${esc(title)}" />`,
+    `<meta property="og:description" content="${esc(description)}" />`,
+    image
+      ? `<meta property="og:image" content="${esc(new URL(image, `${siteUrl}/`).href)}" />`
+      : '',
+    image ? '<meta property="og:image:width" content="1200" />' : '',
+    image ? '<meta property="og:image:height" content="630" />' : '',
+    image ? '<meta name="twitter:card" content="summary_large_image" />' : '',
+  ]
+    .filter(Boolean)
+    .join('\n    ');
 }

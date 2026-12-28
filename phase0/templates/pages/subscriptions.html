@@ -47,24 +47,27 @@
         separate from everything else on the site.
       </p>
 
-      <h2>What we store</h2>
+      <h2>What is stored, and where</h2>
+      <p>
+        We do not keep subscriber addresses ourselves. They are held by Buttondown, the service
+        that sends email for Guild. For each subscriber Buttondown holds:
+      </p>
       <ul>
-        <li>Your email address, stored in encrypted form.</li>
-        <li>
-          A one-way hash of your address, so we can tell if the same address is already subscribed
-          to a project and avoid duplicates.
-        </li>
-        <li>
-          Which project you follow, and the dates you subscribed, confirmed and (if you do)
-          unsubscribe.
-        </li>
+        <li>The email address.</li>
+        <li>Which project you followed, and the page you subscribed from.</li>
+        <li>Any campaign parameters in the page address, such as where a link was shared.</li>
+        <li>The dates you subscribed, confirmed and, if you do, unsubscribe.</li>
       </ul>
+      <p>
+        <em>Whether Buttondown also keeps the network address a request came from, and for how
+        long, is to be confirmed from their own privacy notice.</em> Guild passes that address on
+        only if the operator switches that option on. It is off by default.
+      </p>
 
       <h2>Who sees your address</h2>
       <p>
-        The people who run Guild, and
-        <em>the email provider, to be confirmed</em>, which delivers the messages for us. The owner of the project you follow never sees your
-        email address. They only see a count of subscribers.
+        The people who run Guild can see subscriber addresses in Buttondown. The owner of the
+        project you follow never sees your email address. They only see a count of subscribers.
       </p>
 
       <h2>How often you hear from us</h2>

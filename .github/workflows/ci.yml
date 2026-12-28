@@ -49,11 +49,17 @@ jobs:
 
       # Restarted Phase 0 site under phase0/. Runs alongside the first attempt
       # until that is retired (docs/development/decisions/0001).
+      - name: Restarted Phase 0 build
+        run: npm run build:p0
+
+      - name: Validate restarted Phase 0 HTML
+        run: npm run validate:html:p0
+
       - name: Restarted Phase 0 unit tests
         run: npm run test:unit:p0
 
-      - name: Restarted Phase 0 build and browser tests
-        run: npm run test:p0
+      - name: Restarted Phase 0 browser tests
+        run: npx playwright test --config phase0/playwright.config.mjs
 
   deploy:
     name: Deploy to Cloudflare Pages (staging)

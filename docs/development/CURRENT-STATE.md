@@ -44,12 +44,11 @@ This is also what CI currently deploys.
 - **The double opt-in flow has never been tested with a real provider.**
 - **No real projects.** All five pages use labelled fictional projects. The
   validation exit condition needs real creators and real projects.
-- The email subscription form and the double opt-in flow do not work (Q1).
+- The email subscription form and the double opt-in flow do not work. The
+  product owner has since chosen Buttondown (Q1 answered); the integration is
+  being prepared in the second session.
 - The privacy and subscription notices are drafts with "to be confirmed"
   items in them.
-  the measurement worksheet, the hosting and launch checklist (K4).
-  creator interview questions, the measurement worksheet, the hosting and launch
-  checklist (K4).
 - Nothing from the restart is deployed or pushed (K6).
 
 ## Phase 0 deliverables (spec §30.2)
@@ -67,12 +66,9 @@ This is also what CI currently deploys.
 
 ## What is being built now
 
-Next: wait for the product owner's review of the design and answers to the
-open questions (Q1, Q2, Q6), then connect the email provider and build the
-double opt-in flow. Everything in Phase 0 that did not need those answers
-has been built.
-questions, measurement worksheet, hosting and launch checklist). The email
-provider question (Q1) is waiting on the product owner.
+In progress (second session): prepare the Buttondown integration, prepare
+deployment, do the visual review, run the full suite, and prepare the real
+creator experiment. See `logs/2026-12-28-session-2-email-deploy-review.md`.
 
 ## Blockers
 

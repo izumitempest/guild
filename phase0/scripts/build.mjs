@@ -9,11 +9,8 @@
  * that ships with a raw marker in it is a broken page.
  *
  * Environment:
- *   SITE_URL            absolute base URL used for canonical and og:url links.
- *                       Defaults to the placeholder https://guild.example until
- *                       the real domain is decided (open question Q2).
- *   SUBSCRIBE_ENDPOINT  not supported yet. Set it and the build refuses, because
- *                       the provider integration does not exist (open question Q1).
+ *   SITE_URL            optional absolute base URL for canonical and social
+ *                       links. When unset those tags are left out of the pages.
  */
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -21,13 +18,15 @@ import { fileURLToPath } from 'node:url';
 
 import { loadProjects } from './lib/data.mjs';
 import { esc } from './lib/html.mjs';
-import { projectIndex, renderSections } from './lib/sections.mjs';
+import { headLinks, projectIndex, renderSections } from './lib/sections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 
-const SITE_URL = (process.env.SITE_URL ?? 'https://guild.example').replace(/\/+$/, '');
-const SUBSCRIBE_ENDPOINT = process.env.SUBSCRIBE_ENDPOINT ?? null;
+// The public address of the site. Left unset, the build leaves canonical and
+// social URLs out rather than invent a domain. Set it when deploying:
+//   SITE_URL=https://your-preview-url.example npm run build:p0
+const SITE_URL = (process.env.SITE_URL ?? '').replace(/\/+$/, '');
 
 const CSS_ORDER = [
   'tokens.css',
@@ -83,22 +82,25 @@ function fillSections(html, sections, label) {
 }
 
 function pageTokens(project) {
-  const canonical = `${SITE_URL}/projects/${project.slug}/`;
-  const title = `${project.name} — ${project.tagline}`;
   return {
     slug: project.slug,
     name: project.name,
-    title,
+    title: `${project.name} — ${project.tagline}`,
     description: project.description[0] ?? project.tagline,
-    canonical,
-    og_title: `${project.name} — ${project.tagline}`,
-    og_description: project.tagline,
-    og_image: `${SITE_URL}/assets/og/${project.slug}.png`,
     accent: project.accent,
   };
 }
 
-/** Wrap each templates/pages/*.html in the document shell. */
+function pageHead(project) {
+  return headLinks({
+    siteUrl: SITE_URL,
+    path: `/projects/${project.slug}/`,
+    title: `${project.name} — ${project.tagline}`,
+    description: project.tagline,
+    image: `/assets/og/${project.slug}.png`,
+  });
+}
+
 async function buildDocuments(documentTemplate) {
   const pagesDir = path.join(ROOT, 'templates', 'pages');
   const names = (await readdir(pagesDir))
@@ -113,8 +115,9 @@ async function buildDocuments(documentTemplate) {
       throw new Error(`templates/pages/${name}.html has no entry in DOCUMENTS in build.mjs`);
     }
     const body = await readFile(path.join(pagesDir, `${name}.html`), 'utf8');
-    let html = fillSections(documentTemplate, { page: body }, name);
-    html = fillTokens(html, { ...meta, canonical: `${SITE_URL}/${name}/` }, name);
+    const head = headLinks({ siteUrl: SITE_URL, path: `/${name}/`, ...meta });
+    let html = fillSections(documentTemplate, { head, page: body }, name);
+    html = fillTokens(html, meta, name);
     const outDir = path.join(DIST, name);
     await mkdir(outDir, { recursive: true });
     await writeFile(path.join(outDir, 'index.html'), html);
@@ -127,7 +130,7 @@ async function buildPages(projects, pageTemplate, indexTemplate, documentTemplat
   let built = 0;
 
   for (const project of projects) {
-    const sections = renderSections(project, { subscribeEndpoint: SUBSCRIBE_ENDPOINT });
+    const sections = { head: pageHead(project), ...renderSections(project) };
     let html = fillSections(pageTemplate, sections, `projects/${project.slug}`);
     html = fillTokens(html, pageTokens(project), `projects/${project.slug}`);
     const outDir = path.join(DIST, 'projects', project.slug);
@@ -138,8 +141,20 @@ async function buildPages(projects, pageTemplate, indexTemplate, documentTemplat
 
   built += await buildDocuments(documentTemplate);
 
-  let index = fillSections(indexTemplate, { projects: projectIndex(projects) }, 'index');
-  index = fillTokens(index, { site_url: SITE_URL }, 'index');
+  const indexHead = headLinks({
+    siteUrl: SITE_URL,
+    path: '/',
+    title: 'Guild — a public home for every software project',
+    description:
+      'Identity, development history and release activity for each project, in one public page.',
+  });
+  let index = fillSections(
+    indexTemplate,
+    { head: indexHead, projects: projectIndex(projects) },
+    'index',
+  );
+  // The home page template has no {{tokens}}; run the leftover check anyway.
+  fillTokens(index, {}, 'index');
   await writeFile(path.join(DIST, 'index.html'), index);
   built += 1;
 
@@ -154,12 +169,9 @@ async function buildCss() {
 }
 
 async function main() {
-  if (SUBSCRIBE_ENDPOINT !== null) {
-    throw new Error(
-      'SUBSCRIBE_ENDPOINT is set but no provider integration exists yet (open question Q1).',
-    );
+  if (!SITE_URL) {
+    console.warn('SITE_URL is not set: canonical and social URLs are left out of the pages.');
   }
-
   const projects = await loadProjects(path.join(ROOT, 'data', 'projects'));
   const [pageTemplate, indexTemplate, documentTemplate] = await Promise.all([
     read('templates/page.html'),

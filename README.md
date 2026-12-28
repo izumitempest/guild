@@ -9,8 +9,8 @@ automated repository activity, and an audience.
 ## Status
 
 **Phase 0 (validation), restarted on 2026-12-28.** Nothing is launched. Every
-page in the repository is a labelled sample used to test the design. Real
-project pages replace the samples when creators are recruited.
+project page in the repository is a labelled sample used to test the design.
+Real project pages replace the samples when creators are recruited.
 
 Start with [`docs/development/CURRENT-STATE.md`](docs/development/CURRENT-STATE.md)
 for what works, what does not, and what is blocked. The history of the work is
@@ -18,46 +18,79 @@ in [`docs/development/`](docs/development/).
 
 ## Repository layout
 
-| Path                         | Contents                                                                                 |
-| ---------------------------- | ---------------------------------------------------------------------------------------- |
-| `docs/product-spec.md`       | The complete Guild product specification (source of truth)                               |
-| `docs/phase-0/`              | Phase 0 guides: interview questions, measurement worksheet, hosting and launch checklist |
-| `docs/development/`          | Development log: current state, changelog, decisions, open questions, known issues       |
-| `phase0/`                    | The restarted Phase 0 site: project data, templates, styles, build script and tests      |
-| `src/`, `scripts/`, `tests/` | The first Phase 0 attempt. Kept unchanged until it is retired (see decision 0001)        |
+| Path                         | Contents                                                                                              |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `docs/product-spec.md`       | The complete Guild product specification (source of truth)                                            |
+| `docs/phase-0/`              | Phase 0 guides: email setup, interview questions, measurement worksheet, hosting and launch checklist |
+| `docs/development/`          | Development log: current state, changelog, decisions, open questions, known issues                    |
+| `artifacts/visual-qa/`       | Screenshots from visual reviews, with a written record                                                |
+| `phase0/`                    | The restarted Phase 0 site: project data, templates, styles, build script, email endpoint and tests   |
+| `src/`, `scripts/`, `tests/` | The first Phase 0 attempt. Kept unchanged until it is retired (see decision 0001)                     |
+
+Inside `phase0/`:
+
+| Path                    | Contents                                                           |
+| ----------------------- | ------------------------------------------------------------------ |
+| `data/projects/*.json`  | One file per project. The pages are generated from these.          |
+| `templates/`, `styles/` | Page skeletons and the design system                               |
+| `scripts/build.mjs`     | Renders `dist/` from the data                                      |
+| `scripts/serve.mjs`     | Serves `dist/` and the email endpoint on any machine with Node     |
+| `functions/api/`        | The email endpoint, which also runs as a Cloudflare Pages Function |
+| `tests/`                | Unit tests, browser tests and the test server                      |
 
 ## Requirements
 
 - Node.js >= 20, npm >= 10
-- Python 3 (only as a static file server for tests)
+- One-time setup after installing dependencies:
+
+  ```sh
+  npx playwright install chromium
+  ```
+
+  Both browser test suites need this. Without it every browser test fails with
+  "Executable doesn't exist".
+
+- Python 3, only for the first attempt's local server and tests
 
 ## Commands
 
 Restarted Phase 0 site:
 
 ```sh
-npm install              # install dev dependencies
-npm run build:p0         # render phase0/dist from the project data
-npm run build:og:p0      # render the social preview cards into phase0/assets/og
-npm run test:unit:p0     # unit tests for the build (Node test runner)
-npm run test:p0          # build, then Playwright browser tests
+npm install                 # install dev dependencies
+npx playwright install chromium   # once per machine
+npm run build:p0            # render phase0/dist from the project data
+npm run build:og:p0         # render the social preview cards into phase0/assets/og
+npm run serve:p0            # serve the site and the email endpoint on :8080
+npm run test:unit:p0        # unit tests for the build and the email endpoint
+npm run test:p0             # build, then Playwright browser tests
+npm run validate:html:p0    # validate the generated HTML
+npm run check:p0            # HTML validation, unit tests and browser tests
 ```
+
+`build:p0` reads `SITE_URL` from the environment. When it is not set, canonical
+and social links are left out of the pages rather than pointing at a made-up
+domain. See [`docs/phase-0/email-setup.md`](docs/phase-0/email-setup.md) for the
+variables the email endpoint needs.
 
 First attempt (still in the repository, see the layout above):
 
 ```sh
-npm run build            # assemble dist/ from src/
-npm test                 # build + Playwright tests
+npm run build               # assemble dist/ from src/
+npm test                    # build + Playwright tests
+npm run validate:html       # validate dist/
 ```
 
-Both are checked by `npm run lint` (ESLint, Stylelint, Prettier).
+`npm run lint` checks ESLint, Stylelint and Prettier across old and new code.
 
 ## Deployment
 
 The CI workflow deploys the **first attempt's** `dist/` to Cloudflare Pages on
 pushes to `main`, when Cloudflare credentials are configured, with `noindex`
-headers. The restarted site under `phase0/` is not deployed. Switching
-deployment to it is a decision for the product owner.
+headers. The restarted site under `phase0/` is not deployed. The steps to
+deploy it are in `docs/phase-0/hosting-and-launch-checklist.md` and
+`docs/phase-0/email-setup.md`. Switching deployment to it is a decision for the
+product owner.
 
 ## License
 

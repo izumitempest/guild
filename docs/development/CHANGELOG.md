@@ -5,7 +5,43 @@ in `decisions/`.
 
 ## 2026-12-28
 
-### Added
+Second session (after the product owner's review). Log:
+`logs/2026-12-28-session-2-email-deploy-review.md`.
+
+### Added (second session)
+
+- Email subscriptions through our own endpoint, `phase0/functions/api/subscribe.js`,
+  which calls Buttondown's API. Decision 0003. The form on every project page is
+  enabled, works with and without JavaScript, and shows its own success and
+  failure states. Double opt-in stays with Buttondown and cannot be bypassed.
+- Status page and inline messages for: check your inbox, already on the list,
+  invalid address, not connected yet, too many sign-ups, paused, provider
+  failure.
+- Bot checks: hidden honeypot field, minimum time on page, same-site posts only.
+- Node hosting adapter (`npm run serve:p0`) and a shared static server.
+- Test server that runs the real endpoint against a stand-in for Buttondown, so
+  browser tests can exercise the whole form without sending email.
+- `docs/phase-0/email-setup.md`: account steps, settings, environment variables,
+  an 11-step end-to-end test, and decisions that need the account.
+- `validate:html:p0` and `check:p0` scripts; CI now validates the restarted
+  site's HTML and runs its browser tests.
+- Unit tests for the endpoint (22) and browser tests for the form (15). Browser
+  tests now run at five widths.
+
+### Changed (second session)
+
+- Canonical and social URLs follow `SITE_URL`. Without it they are left out of
+  the pages. `guild.example` is no longer used anywhere.
+- Privacy and subscription notices name Buttondown and describe what is passed
+  to it.
+- README: browser installation step, new scripts, the `phase0/` layout.
+- `CURRENT-STATE.md`: removed garbled leftover lines from the last session.
+
+### Fixed (second session)
+
+- Invalid HTML in the repository panel (`<div>` inside `<span>`). Caught by
+  running `html-validate` on the restarted site's output, which had never been
+  done.
 
 - Development log structure under `docs/development/`: README, changelog,
   current state, open questions, known issues, a logs folder and a decisions

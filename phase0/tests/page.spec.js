@@ -1,17 +1,18 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { DOCUMENT_PATHS, PAGES, WIDTHS, sampleProjects } from './helpers.js';
+import { DOCUMENT_PATHS, PAGES, sampleProjects } from './helpers.js';
+import { VIEWPORTS } from './helpers.js';
 
 for (const path of PAGES) {
-  for (const [device, width] of Object.entries(WIDTHS)) {
-    test(`${path} renders at ${device} width (${width}px) without sideways scrolling`, async ({
+  for (const [device, viewport] of Object.entries(VIEWPORTS)) {
+    test(`${path} renders at ${device} (${viewport.width}x${viewport.height}) without sideways scrolling`, async ({
       page,
     }) => {
       const errors = [];
       page.on('console', (msg) => msg.type() === 'error' && errors.push(msg.text()));
       page.on('pageerror', (err) => errors.push(String(err)));
 
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize(viewport);
       const response = await page.goto(path);
       expect(response?.ok(), `status ${response?.status()}`).toBe(true);
 
@@ -85,13 +86,16 @@ test('the activity summary shows release, activity and logs as three separate fa
   ]);
 });
 
-test('the email form is disabled and honest while no provider is configured', async ({ page }) => {
+test('the email form is ready to use and points at the notices', async ({ page }) => {
   await page.goto('/projects/ferroline/');
   const form = page.locator('form.subscribe__form');
-  await expect(form).toHaveAttribute('data-state', 'unconfigured');
-  await expect(form.locator('input[name="email"]')).toBeDisabled();
-  await expect(form.locator('button[type="submit"]')).toBeDisabled();
-  await expect(page.locator('.subscribe__hint')).toContainText('not connected in this build yet');
+  await expect(form).toHaveAttribute('method', 'post');
+  await expect(form).toHaveAttribute('action', '/api/subscribe');
+  await expect(form.locator('input[name="email"]')).toBeEnabled();
+  await expect(form.locator('button[type="submit"]')).toBeEnabled();
+  await expect(form.locator('input[name="project"]')).toHaveValue('ferroline');
+  await expect(page.locator('.subscribe__hint a[href="/subscriptions/"]')).toBeVisible();
+  await expect(page.locator('.subscribe__hint a[href="/privacy/"]')).toBeVisible();
 });
 
 test('a project with no repository says it is manually maintained', async ({ page }) => {
@@ -163,9 +167,4 @@ test('the notices are real pages that say they are drafts', async ({ page }) => 
     const marked = await page.locator('.doc__body em', { hasText: 'to be confirmed' }).count();
     expect(marked, `${path} should mark undecided facts`).toBeGreaterThan(0);
   }
-});
-
-test('the email form points readers at the subscription notice', async ({ page }) => {
-  await page.goto('/projects/ferroline/');
-  await expect(page.locator('.subscribe__hint a')).toHaveAttribute('href', '/subscriptions/');
 });

@@ -2,7 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 /* Browser tests for the restarted Phase 0 site. Run with:
      npm run build:p0 && npx playwright test --config phase0/playwright.config.mjs
-   The web server runs from this config file's directory and serves dist/. */
+   The web servers run from this config file's directory, serve dist/ and the
+   real subscription endpoint, and stand in for Buttondown's API. */
 export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.js',
@@ -16,10 +17,21 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    command: 'python3 -m http.server 4174 --directory dist',
-    url: 'http://127.0.0.1:4174',
-    reuseExistingServer: !process.env.CI,
-    timeout: 30000,
-  },
+  // One server runs the subscription endpoint with a Buttondown stand-in
+  // configured; the other runs it with no API key, to test the "not connected"
+  // state. No real email can be sent from the tests.
+  webServer: [
+    {
+      command: 'node tests/support/server.mjs',
+      url: 'http://127.0.0.1:4174',
+      reuseExistingServer: !process.env.CI,
+      timeout: 30000,
+    },
+    {
+      command: 'node tests/support/server.mjs --no-key',
+      url: 'http://127.0.0.1:4175',
+      reuseExistingServer: !process.env.CI,
+      timeout: 30000,
+    },
+  ],
 });

@@ -306,3 +306,108 @@ called from Cloudflare, dashboard logs. Also not prepared: the
 GitHub-connected Pages route, because the functions folder is under `phase0/`
 and I could not confirm how the project's root directory setting interacts
 with that. Written up in `docs/phase-0/deployment.md`.
+
+Commit for the work above: `b3fa0ee`.
+
+## GitHub
+
+### Access check
+
+| Check                              | Result                                                             |
+| ---------------------------------- | ------------------------------------------------------------------ |
+| Remote                             | `https://github.com/izumitempest/guild`                            |
+| `gh` command                       | Not installed                                                      |
+| Credential helper, SSH key, token  | None in this environment                                           |
+| Unauthenticated read of the remote | Works (the repository is public): one branch, `main`, at `4eddae5` |
+| Authenticated push                 | Not possible. One attempt was made to read, none to write.         |
+
+`main` was not touched. No push was attempted.
+
+### Finding: the repository is public
+
+The remote can be read without logging in. That matters for the creator
+experiment: a creator's data file and screenshots would be public from the
+first commit and would stay in the history after a removal. Recorded in
+`docs/phase-0/creator-experiment-plan.md` and as open question Q9.
+
+### Hand-over by Git bundle
+
+`download/guild-restart-phase-0.bundle` (outside the repository, 8.9 MB) holds
+the complete history of `main` (`4eddae5`) and `restart/phase-0`.
+
+| Check                              | Result                                                    |
+| ---------------------------------- | --------------------------------------------------------- |
+| `git bundle verify`                | "records a complete history"                              |
+| `git bundle list-heads`            | Both branches, tips as above                              |
+| Fetch into a fresh clone of `main` | `restart/phase-0` at the branch tip; `main` unchanged     |
+| Fresh clone from the bundle alone  | Same tip; 225 tracked files, the same as the local branch |
+
+The bundle was made before the last commits of this session and is remade at
+the end (see "Final regression" below for the final tip).
+
+## Creator experiment preparation
+
+Documents under `docs/phase-0/`, all blank templates. Nobody has been
+contacted and no creator information, quotation or permission exists.
+
+| Document                           | For                                                                          |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| `creator-experiment-plan.md`       | The order of steps, the rules, the candidates table, what must be done first |
+| `creator-outreach-message.md`      | The message to send, and what must be in it                                  |
+| `creator-intake-form.md`           | What the creator fills in; maps to the page's data                           |
+| `creator-permission-checklist.md`  | Permission per item, with date and channel                                   |
+| `creator-onboarding.md`            | What happens from "yes" to "live", and how to leave                          |
+| `project-page-review-checklist.md` | Checks before a real page is shown or published                              |
+| `creator-interview-questions.md`   | Existing. Added the recording and quoting questions.                         |
+| `measurement-worksheet.md`         | Existing. Email numbers now come from Buttondown's subscriber list.          |
+
+Also recorded there: the build only builds sample pages, so a real page needs
+a change to the build before the experiment can start.
+
+## Privacy and launch preparation
+
+`docs/phase-0/privacy-and-launch-preparation.md` reviews both notices and
+lists ten missing items, each marked "to be confirmed" in the notice itself,
+with who provides it. Nothing was filled in: the operator's identity, contact
+address, domain, company details and legal commitments are the product
+owner's to provide.
+
+One item was resolved from a public source: Buttondown's privacy policy (last
+updated 1 April 2026) says it collects IP addresses mainly for security,
+operation and its own reporting, and keeps personal information only as long
+as those purposes need, without a fixed period. The subscription notice now
+says so, with a link to the policy, instead of saying it is unknown.
+
+The document also lists nine points for a lawyer, and adds one point that the
+notices do not yet cover: real creator pages will show a person's name, link
+and biography, which the privacy notice must mention before the first real
+page goes up.
+
+## Final regression
+
+Run against the last code of the session, after every change above.
+
+| Check                                                                                    | Result                                                         |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `npm run lint`                                                                           | Passed                                                         |
+| `npm run build:p0` then `npm run validate:html:p0`                                       | Passed                                                         |
+| `node --test "phase0/tests/unit/*.test.mjs"`                                             | **47 passed**, 0 failed, 0 skipped                             |
+| `npm run build:p0:test` then `npx playwright test --config phase0/playwright.config.mjs` | **84 passed**, 0 failed, 0 skipped                             |
+| `npm test` (first attempt)                                                               | **49 passed**, 0 failed, 0 skipped                             |
+| `npm run validate:html` (first attempt)                                                  | Passed                                                         |
+| `npm run build:og:p0`                                                                    | Five cards, identical to the committed files                   |
+| `npm run capture:visual-qa`                                                              | 50 page captures, no overflow, console error or failed request |
+| Accessibility (axe, WCAG 2.0 and 2.1 A and AA, every page)                               | No critical or serious violation                               |
+
+Nothing was skipped. The 84 browser tests for the restarted site break down
+as: 50 render tests (10 pages at five sizes: home, six projects including the
+test fixture, two notices, the not-found page), 5 separator tests, 15 email
+form tests and 14 others (including the not-found page and a test that the
+overflow measurement itself still works). Documents written after the
+regression changed no code.
+
+### Still not verified at the end of the session
+
+Everything that needs an account or a person: email delivery through
+Buttondown, deployment to Cloudflare, a push to GitHub, real creators, legal
+review.

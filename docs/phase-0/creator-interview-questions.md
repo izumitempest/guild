@@ -30,6 +30,9 @@ Fill in what you can yourself so you do not spend time on it in the room.
 | Repository link                  |                                       |
 | Where they already post about it |                                       |
 | Date and format                  | call / in person / recorded yes or no |
+| May be recorded                  | yes / no (asked before the call)      |
+| Notes may be kept                | yes / no                              |
+| Answers may be quoted            | yes / no; with name / without name    |
 
 ## Questions
 

@@ -36,7 +36,8 @@ Nothing on this list has been done yet unless the box is ticked.
       page. Both must change before launch, and the change must be tested.
 - [ ] Social preview cards regenerated for the real projects.
 - [ ] Every "to be confirmed" item in the privacy and subscription notices
-      replaced with a real value.
+      replaced with a real value. The list is in
+      `privacy-and-launch-preparation.md`.
 - [ ] Both notices read by someone qualified to judge them.
 
 ## 3. Build and deploy

@@ -15,8 +15,10 @@ Format: ID, what is wrong, where, evidence, why it is open, what closes it.
 - **Evidence**: Read in the source. `tests/subscribe.spec.js` passes because it
   asserts the placeholder URL itself and intercepts the request before it leaves
   the browser. No real email has ever been sent from this form.
-- **Why open**: Needs a provider account (Open question Q1).
-- **Closed by**: A real account, the real endpoint in the form, and a manual
+- **Why open**: `main` is left untouched by decision 0001. The restarted site
+  under `phase0/` has its own integration (see K9).
+- **Closed by**: Either the first attempt is retired (decision 0001 says it
+  will be), or a real account, the real endpoint in the form, and a manual
   double opt-in run recorded in a log entry.
 
 ## K2. Confirmation landing pages do not exist
@@ -24,7 +26,8 @@ Format: ID, what is wrong, where, evidence, why it is open, what closes it.
 - **Where**: first Phase 0 attempt, `src/pages/`.
 - **What**: `docs/phase-0/subscription-verification.md` says `/subscribed/` and
   `/unsubscribed/` "ship with the wiring milestone". They were never created.
-- **Why open**: Blocked on the same provider choice as K1.
+- **Why open**: On `main`, which is left untouched. On the restarted site these
+  pages are provided by Buttondown and are covered by K9.
 
 ## K3. README describes documents that do not exist (CLOSED 2026-12-28)
 
@@ -64,7 +67,9 @@ Format: ID, what is wrong, where, evidence, why it is open, what closes it.
 
 - **What**: The development sandbox can read the public repository over HTTPS
   but has no GitHub credentials and no `gh` CLI. Commits made here stay local
-  until the product owner pushes them or provides access.
+  until the product owner pushes them or provides access. The hand-over is a
+  Git bundle outside the repository, verified by fetching it into a clean
+  clone.
 - **Why open**: Needs a credential or a connected GitHub plugin. Not something
   engineering can fix alone.
 
@@ -82,3 +87,61 @@ Format: ID, what is wrong, where, evidence, why it is open, what closes it.
 - **Why open**: Does not block anything in Phase 0. Phase 2 (GitHub integration)
   tests are specified as mocked, so no live access is needed for the test suite,
   but a real end-to-end check will need a token.
+
+## K9. Email following on the restarted site is not tested against the real Buttondown account
+
+- **Where**: `phase0/functions/api/subscribe.js`, `phase0/assets/scripts/subscribe.js`.
+- **What**: The integration is complete and tested against a stand-in for
+  Buttondown (47 unit tests, 84 browser tests). No confirmation email has ever
+  been sent from this site. Subscriber states, tags, the confirmation landing
+  page, unsubscribing and one address following several projects are unverified.
+- **Evidence**: `docs/phase-0/email-setup.md` lists what has and has not been
+  verified. One real request to Buttondown with an invalid key was refused
+  with HTTP 401 and reported honestly to the visitor.
+- **Why open**: The Buttondown account does not exist. No API key is available.
+- **Closed by**: The 11-step end-to-end test in `email-setup.md`, run with a
+  real address, recorded in a log entry.
+
+## K10. The restarted site is not deployed anywhere
+
+- **What**: No Cloudflare credentials in the development environment. The site
+  and the email endpoint were run in Wrangler's local runtime and checked
+  there.
+- **Why open**: Needs a Cloudflare account and a login.
+- **Closed by**: Following `docs/phase-0/deployment.md` and recording the
+  result in a log entry.
+
+## K11. The CI deploy job deploys the first attempt's site, not the restarted one
+
+- **Where**: `.github/workflows/ci.yml`, job "Deploy to Cloudflare Pages
+  (staging)".
+- **What**: On a push to `main`, with Cloudflare secrets set, it uploads `dist/`
+  from `npm run build` (the first attempt) to a Pages project named
+  `guild-phase0`.
+- **Why open**: Changing what is deployed is the product owner's decision (Q10).
+  Pull requests do not trigger it, and `main` is untouched.
+
+## K12. The form has no CAPTCHA
+
+- **Where**: `phase0/functions/api/subscribe.js`.
+- **What**: Abuse protection is a hidden field, a two-second minimum time on
+  page and a same-site check. A bot that waits and posts from the site's own
+  pages is not stopped; Buttondown's own abuse checks are the next line.
+- **Why open**: Enough for five preview pages. Cloudflare Turnstile is the
+  planned addition if abuse happens, and it can only be tested on Cloudflare.
+
+## K13. The build only produces sample pages
+
+- **Where**: `phase0/scripts/lib/data.mjs` (`sample must be true`).
+- **What**: A real project page cannot be built until the build accepts
+  non-sample projects, shows no sample banner on them and keeps them out of
+  search engines until the launch decision.
+- **Why open**: Deliberate during design testing. Needed before the creator
+  experiment's first real page; listed in
+  `docs/phase-0/creator-experiment-plan.md`.
+
+## K14. The GitHub-connected Pages route is not prepared
+
+- **What**: See open question Q10. Only the Wrangler route is documented and
+  checked locally.
+- **Why open**: Needs a decision and an account to test with.

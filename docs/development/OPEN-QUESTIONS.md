@@ -23,10 +23,12 @@ before they can be settled; see Q7 and Q8.
 Status: `open`
 
 The spec uses `guild.example` as a placeholder. The first attempt hard-coded
-`https://guild.pages.dev` in every canonical URL and `og:url`. Canonical URLs,
-Open Graph URLs, the sitemap, RSS feed URLs and the unsubscribe links in emails
-all depend on the final domain, so this needs an answer before anything is
-publicly shared.
+`https://guild.pages.dev` in every canonical URL and `og:url`. The restarted
+build does not use either: without `SITE_URL` it leaves canonical and sharing
+addresses out. Canonical URLs, Open Graph URLs, the sitemap, RSS feed URLs and
+the unsubscribe links in emails all depend on the final domain, so this needs
+an answer before anything is publicly shared. A preview can use the host's own
+address.
 
 ### Q3. Does Phase 0 email need a custom sending domain before pages are shared?
 
@@ -94,6 +96,28 @@ new tag, but their docs say it can also reactivate someone who unsubscribed
 unless the request is marked unconfirmed, and the exact behaviour is unclear.
 The default (refuse) stays until steps 7 and 10 of the end-to-end test in
 `docs/phase-0/email-setup.md` have been run.
+
+### Q9. Where is creator material stored, given that the repository is public?
+
+Status: `open` (decided by nobody yet; needed before the first real page)
+
+The GitHub repository can be read without logging in (checked on
+2026-12-28). A page is built from a data file and screenshots kept in the
+repository, so a creator's material would be public from the first commit and
+would stay in the history after a removal. Options: make the repository
+private; keep the site's data in a separate private repository; or tell
+creators that the site is built in public and record their agreement.
+
+### Q10. How is the restarted site deployed for the launch: by Wrangler, or by a GitHub-connected Pages project?
+
+Status: `open` (not needed for the preview)
+
+For a preview, Wrangler run from `phase0/` works with the current layout
+(`docs/phase-0/deployment.md`). A GitHub-connected Pages project looks for the
+functions folder at the project's root, and ours is under `phase0/`. That
+route needs either the folder moved or the project's root directory changed,
+and the build command confirmed from there. The existing CI deploy job
+deploys the first attempt's site and does not need to change for the preview.
 
 ## Interpretations we are working with
 

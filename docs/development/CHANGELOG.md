@@ -71,6 +71,16 @@ Second session (after the product owner's review). Log:
 - `docs/phase-0/deployment.md`: preview deployment steps for Cloudflare Pages
   and Node, what was checked with Wrangler's local runtime, and what was not.
 - ESLint and Prettier ignore the `.wrangler/` folders Wrangler writes locally.
+- 404 page, deployment guide, stricter overflow check: commit `b3fa0ee`.
+- Creator experiment documents under `docs/phase-0/`: plan, outreach message,
+  intake form, permission checklist, onboarding, project page review
+  checklist. All blank templates; nobody has been contacted.
+- `docs/phase-0/privacy-and-launch-preparation.md`: the ten missing items in
+  the notices and nine points for legal review.
+- The subscription notice states what Buttondown's privacy policy says about
+  network addresses, with a link, instead of marking it unknown.
+- Finding recorded as open question Q9: the GitHub repository is public, so
+  creator material committed to it is public from the first commit.
 
 - Development log structure under `docs/development/`: README, changelog,
   current state, open questions, known issues, a logs folder and a decisions

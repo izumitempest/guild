@@ -26,10 +26,18 @@ the "How" column describes what the tool must be able to do.
 | Estimated unique visitors | Distinct visitors in the period, as estimated by the tool                     | Analytics tool. Say "estimated" whenever this is reported.                             | Weekly table below               |
 | Referral sources          | Where visits came from: GitHub, X, Reddit, a personal site, direct, other     | Analytics tool, from the referrer and UTM parameters                                   | Weekly table below               |
 | Creator sharing           | Whether the creator shared their page, where, and how often                   | Creator tells us (interview question 7) and share links tagged per creator (see below) | Interview notes and weekly table |
-| Email form submissions    | Times the form was submitted with an address                                  | Email provider                                                                         | Weekly table below               |
-| Confirmed subscriptions   | Subscribers who clicked the confirmation link                                 | Email provider                                                                         | Weekly table below               |
+| Email form submissions    | Addresses Buttondown accepted from the form                                   | Buttondown's subscriber list: every subscriber, including those still "unactivated"    | Weekly table below               |
+| Confirmed subscriptions   | Subscribers who clicked the confirmation link                                 | Buttondown's subscriber list: subscribers in the regular (active) state                | Weekly table below               |
 | Subscription conversion   | Confirmed subscriptions divided by estimated unique visitors, as a percentage | Calculated from the two rows above                                                     | Weekly table below               |
 | Creator feedback          | What creators said, in their words                                            | Interview notes                                                                        | `creator-interview-questions.md` |
+
+Buttondown is the email provider (decision 0003). Each subscriber is tagged
+`project-<slug>` and carries the page address and any campaign parameters of
+the page they signed up from, so a sign-up can be traced to a project and to a
+shared link. Creating tags may need a paid plan; without tags, the project is
+still recorded on each subscriber as `guild_project`. Submissions that were
+refused (invalid address, bot check, rate limit) never reach Buttondown and are
+not counted anywhere; the hosting logs hold the reason codes without addresses.
 
 ## Separating creators' visits from outside visits
 

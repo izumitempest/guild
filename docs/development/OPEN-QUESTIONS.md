@@ -1,0 +1,86 @@
+# Open questions
+
+Things the spec does not settle, or where two parts of the spec pull in different
+directions. Nothing here has been silently decided. "Interpretations" are the
+assumptions we are working with until the product owner says otherwise.
+
+Status values: `open` (needs an answer), `working assumption` (we picked
+something and will change it if told to), `blocked` (cannot move without an
+external account, credential or person).
+
+## Questions for the product owner
+
+### Q1. Which email provider does Phase 0 use?
+
+Status: `blocked` (needs an account, which may cost money)
+
+Spec §30.4 allows "a managed double-opt-in provider or a minimal serverless
+endpoint". The first Phase 0 attempt chose Buttondown's embedded form but never
+configured an account. This choice decides how the subscribe form, the
+confirmation landing page and the unsubscribe page are built, and it cannot be
+verified without a real account. Until it is answered, the form and the
+confirmation pages are built and tested against a stub, and marked unverified.
+
+### Q2. What is the real public domain?
+
+Status: `open`
+
+The spec uses `guild.example` as a placeholder. The first attempt hard-coded
+`https://guild.pages.dev` in every canonical URL and `og:url`. Canonical URLs,
+Open Graph URLs, the sitemap, RSS feed URLs and the unsubscribe links in emails
+all depend on the final domain, so this needs an answer before anything is
+publicly shared.
+
+### Q3. Does Phase 0 email need a custom sending domain before pages are shared?
+
+Status: `open`
+
+Spec §26.1–26.2 requires separate sending identities and SPF/DKIM/DMARC "before
+public email delivery". Phase 0 asks real visitors for real addresses, so
+arguably that applies to it too. A managed provider can send from its own
+subdomain with no setup. The trade-off is deliverability and brand trust against
+DNS work before anything is validated.
+
+### Q4. What does "account deactivation" mean, compared with deletion?
+
+Status: `open` (needed for Phase 1)
+
+Spec §6.1 lists deactivation and deletion as separate features. §6.3 defines
+deletion in detail (30-day recovery period and so on) but nothing in the spec
+defines deactivation. Working assumption until answered: deactivation hides the
+profile and projects and stops notifications, keeps the data, and is reversible
+by logging in. Deletion runs the §6.3 process.
+
+### Q5. How should system-triggered unpublishing be modelled next to the two publication states?
+
+Status: `open` (needed for Phase 2)
+
+Spec §8.5 defines two publication states, Draft and Published. Spec §10.9 then
+requires the system to "suspend public project publication", "temporarily
+restrict the public project page" and "unpublish the project" when a repository
+goes private, becomes inaccessible or disappears. Those are not the owner's
+Draft, and the owner has to be able to tell them apart. Working assumption: the
+owner's publication state stays Draft/Published, and a separate
+`restriction_reason` field records when the system has restricted a Published
+project and why. The alternative is more values in `publication_status`, which
+mixes owner intent with system action.
+
+## Interpretations we are working with
+
+These are not conflicts. They are places where the spec could be read more than
+one way, and we picked a reading. Correct us if the reading is wrong.
+
+- **`Project.archived_at` (§23.4) refers to the creator's "Archived" status
+  (§8.4), not to GitHub's archived flag.** The repository's archived status lives
+  on the repository snapshot (§23.6 `archived_status`) and must never overwrite
+  the creator's status.
+- **Phase 0 pages may use clearly labelled sample content.** Spec §30.3 asks for
+  five real projects from participating creators. The product owner's restart
+  instructions allow labelled sample content for design testing until real
+  projects are available. Sample pages are for design testing only and are not a
+  substitute for the validation exit condition.
+- **The three dimensions (existence, activity, participation) are shown
+  separately on the project page.** The spec does not prescribe a layout for
+  this, but §1.6 says they must never be treated as interchangeable, so the page
+  design keeps them visually distinct: identity, an activity timeline, and
+  audience sections.

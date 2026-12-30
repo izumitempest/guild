@@ -5,7 +5,18 @@ in `decisions/`.
 
 ## 2026-12-30
 
-GitHub connection check. Log: `logs/2026-12-30-github-connection-check.md`.
+GitHub connection check and publication of the branch. Logs:
+`logs/2026-12-30-github-connection-check.md`,
+`logs/2026-12-30-branch-published.md`.
+
+### Published (30 December)
+
+- Branch `restart/phase-0` pushed to GitHub at `ee3d472` as a new branch with
+  its history unchanged (12 commits beyond `main`; the 11 verified commits up
+  to `0d58141` plus one log entry), with a fine-grained token the product
+  owner provided for this purpose. Verified from GitHub's side: same SHAs,
+  `main` unchanged at `4eddae5`, no workflow run, visibility unchanged.
+  Nothing merged, no pull request opened. K6 closed.
 
 ### Documentation (GitHub connection check)
 

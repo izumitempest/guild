@@ -63,7 +63,7 @@ Format: ID, what is wrong, where, evidence, why it is open, what closes it.
   `OFL-jetbrains-mono.txt`). The copy under `src/assets/fonts` on `main` is
   unchanged.
 
-## K6. No way to push Git history from the development environment
+## K6. No way to push Git history from the development environment (CLOSED 2026-12-30)
 
 - **What**: The development sandbox can read the public repository over HTTPS
   but has no GitHub credential for `git push` and no `gh` CLI. Since
@@ -78,10 +78,13 @@ Format: ID, what is wrong, where, evidence, why it is open, what closes it.
 - **Evidence**: `docs/development/logs/2026-12-30-github-connection-check.md`:
   GitHub has no commit `0d58141` and no branch `restart/phase-0`; `main` is at
   `4eddae5`.
-- **Why open**: Needs either the product owner's push from the bundle, or a
-  credential or tool in the development environment that can run `git push`.
-- **Closed by**: The branch on GitHub at the SHA named in the handover,
-  `main` unchanged, recorded in a log entry.
+- **Closed**: the product owner provided a fine-grained personal access token
+  on 2026-12-30; the branch was pushed with `git push` as a new branch at
+  `ee3d472` (12 commits beyond `main`, SHAs unchanged) and verified from
+  GitHub's side (`docs/development/logs/2026-12-30-branch-published.md`).
+  `main` unchanged, no workflow ran, visibility unchanged. The token was used
+  once and not kept, so a later push from the development environment needs a
+  credential again; that is not an issue while nothing else needs pushing.
 
 ## K7. No PostgreSQL, Redis or Docker in the development environment
 

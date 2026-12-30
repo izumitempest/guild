@@ -1,6 +1,6 @@
 # Current state
 
-Last updated: 2026-12-30 (after the GitHub connection check)
+Last updated: 2026-12-30 (after the branch was published to GitHub)
 
 Read this first. It says what works, what does not, what is being built and
 what is blocked. Details are in the logs.
@@ -12,25 +12,25 @@ branch `restart/phase-0` under `phase0/`: five sample project pages, a home
 page, two notices, a not-found page, five preview cards and an email endpoint.
 The final verification asked for by the product owner was done on 2026-12-29
 (log: `logs/2026-12-29-final-verification.md`). The implementation is handed
-over. **Nothing is deployed, no email has ever been sent from this site, and
-nothing has been pushed to GitHub from the development environment.** The work
-is handed over as a Git bundle (see "Getting the work" below).
+over. **Nothing is deployed and no email has ever been sent from this site.**
+The branch `restart/phase-0` is on GitHub since 2026-12-30 with its history
+unchanged; `main` there is untouched at `4eddae5` (log:
+`logs/2026-12-30-branch-published.md`). A Git bundle with the same history is
+kept for offline hand-over (see "Getting the work" below).
 
-A GitHub connection exists in the development environment since 2026-12-30.
-It can read the repository and the account can write to it, but its tools
-cannot publish existing Git history, so the branch is still not on GitHub
-(log: `logs/2026-12-30-github-connection-check.md`). Pushing the branch from
-the bundle is the product owner's step 2 below.
+How it was published: the GitHub tools connected on 2026-12-30 cannot upload
+Git history (`logs/2026-12-30-github-connection-check.md`), so the product
+owner provided a fine-grained token, used once for `git push` and kept
+nowhere. The development environment still has no standing credential.
 
 ## Actions for the product owner, in order
 
 1. **Decide the repository's visibility before approaching any creator.**
    Recommendation: make it private. Reasons and the other options:
    `docs/phase-0/creator-content-and-repository.md` (Q9).
-2. **Publish the branch from the bundle**: import it into a clone of the
-   repository and push `restart/phase-0` with a plain `git push` (the exact
-   commands are in "Getting the work" and in the log of 2026-12-30). `main` is
-   not changed by it.
+2. **Revoke the fine-grained token** given for the push, or give it an early
+   expiry: it was pasted into a conversation (log of 2026-12-30). The branch
+   itself is published; nothing more needs pushing for now.
 3. **Create the Buttondown account and connect it**: follow
    `docs/phase-0/email-setup.md`, then run its 17-step test with a real address
    and record the results in a log entry. Until that test has passed, email
@@ -129,12 +129,12 @@ browser tests pass. This is what the existing CI deploy job would deploy.
 - **The notices are drafts.** Ten items are marked "to be confirmed" and need
   the product owner's decisions and a legal review
   (`docs/phase-0/privacy-and-launch-preparation.md`).
-- **Nothing is pushed.** The GitHub tools connected on 2026-12-30 can read the
-  repository and could create commits file by file, branches that point at
-  commits GitHub already has, and pull requests, but they cannot upload the
-  branch's Git history (K6). Rebuilding the commits through the API would
-  change their SHAs and was ruled out. The repository on GitHub is public,
-  which matters for creator material
+- **The branch is published but not merged, and no pull request is open.**
+  `restart/phase-0` is on GitHub with its 12 commits; `main` is unchanged.
+  Whether and when to open a pull request is the product owner's decision.
+- **A later push from the development environment needs a credential again.**
+  The token used on 2026-12-30 was not kept.
+- **The repository on GitHub is public**, which matters for creator material
   (Q9): a creator's text and screenshots would be public from the first
   commit. Recommendation: make the repository private before any creator is
   approached. Not changed; that is the product owner's decision.
@@ -165,17 +165,17 @@ route.
 
 ## Blockers
 
-| Blocker                                                          | Blocks                                                    | Needs                                                                                                     |
-| ---------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| No Buttondown account                                            | Any claim that email works; deliverables 3 and 4 verified | Product owner creates the account and stores the API key on the host                                      |
-| No Cloudflare account access from here                           | A preview address                                         | Product owner runs the steps in `docs/phase-0/deployment.md`                                              |
-| No real creators or projects                                     | The validation itself, and the Phase 0 exit condition     | Product owner recruits creators and gets permission to publish their material                             |
-| Build refuses non-sample pages                                   | The first real page                                       | An engineering change, after the privacy notice and email are ready                                       |
-| Missing privacy decisions (operator, contact, tool)              | Sharing the site with anyone outside the project          | Product owner provides them; a lawyer reviews                                                             |
-| Final domain not decided (Q2)                                    | Canonical and sharing addresses, sitemap, email links     | Product owner decides. A preview can use the host's own address.                                          |
-| No way to push Git history from the development environment (K6) | Publishing the branch from here                           | Product owner pushes the branch from the bundle, or provides a credential or tool that can run `git push` |
-| Repository on GitHub is public                                   | Committing any real creator material (Q9)                 | Product owner changes the visibility or chooses another option                                            |
-| No PostgreSQL, Redis or Docker here (K7)                         | Nothing in Phase 0; will block Phase 1 testing            | Solve before Phase 1                                                                                      |
+| Blocker                                                      | Blocks                                                    | Needs                                                                                               |
+| ------------------------------------------------------------ | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| No Buttondown account                                        | Any claim that email works; deliverables 3 and 4 verified | Product owner creates the account and stores the API key on the host                                |
+| No Cloudflare account access from here                       | A preview address                                         | Product owner runs the steps in `docs/phase-0/deployment.md`                                        |
+| No real creators or projects                                 | The validation itself, and the Phase 0 exit condition     | Product owner recruits creators and gets permission to publish their material                       |
+| Build refuses non-sample pages                               | The first real page                                       | An engineering change, after the privacy notice and email are ready                                 |
+| Missing privacy decisions (operator, contact, tool)          | Sharing the site with anyone outside the project          | Product owner provides them; a lawyer reviews                                                       |
+| Final domain not decided (Q2)                                | Canonical and sharing addresses, sitemap, email links     | Product owner decides. A preview can use the host's own address.                                    |
+| No standing GitHub credential in the development environment | A later push from here                                    | Product owner pushes from the bundle, or provides a credential again (K6 is closed for this branch) |
+| Repository on GitHub is public                               | Committing any real creator material (Q9)                 | Product owner changes the visibility or chooses another option                                      |
+| No PostgreSQL, Redis or Docker here (K7)                     | Nothing in Phase 0; will block Phase 1 testing            | Solve before Phase 1                                                                                |
 
 ## Open decisions for the product owner
 
@@ -209,16 +209,12 @@ December 2026). It is regenerated after every commit and checked with
 `git bundle verify`, by fetching it into a clean clone of `main`, and by
 cloning from the bundle alone.
 
-To publish the branch to GitHub from a clone that has it (for example after
-the fetch above):
+Since 2026-12-30 the same branch is on GitHub, so the bundle is only needed
+for an offline copy:
 
 ```sh
-git log --oneline origin/main..restart/phase-0      # what will be published
-git push origin restart/phase-0:restart/phase-0     # the branch only; no force
-git ls-remote origin refs/heads/main refs/heads/restart/phase-0
+git fetch origin restart/phase-0:restart/phase-0
 ```
-
-`main` cannot be changed by a push of another branch's name.
 
 ## Environment the work runs in
 

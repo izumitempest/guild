@@ -63,15 +63,25 @@ Format: ID, what is wrong, where, evidence, why it is open, what closes it.
   `OFL-jetbrains-mono.txt`). The copy under `src/assets/fonts` on `main` is
   unchanged.
 
-## K6. No GitHub push access from the development environment
+## K6. No way to push Git history from the development environment
 
 - **What**: The development sandbox can read the public repository over HTTPS
-  but has no GitHub credentials and no `gh` CLI. Commits made here stay local
-  until the product owner pushes them or provides access. The hand-over is a
-  Git bundle outside the repository, verified by fetching it into a clean
-  clone.
-- **Why open**: Needs a credential or a connected GitHub plugin. Not something
-  engineering can fix alone.
+  but has no GitHub credential for `git push` and no `gh` CLI. Since
+  2026-12-30 a GitHub MCP connection exists: it authenticates as the
+  repository's owner with admin and push permission, and it can read
+  everything, create commits file by file, create a branch that points at a
+  commit GitHub already has, and manage pull requests. It has no tool that
+  uploads Git objects (blobs, trees, commits, refs) or runs a push. The
+  branch `restart/phase-0` therefore still exists only in the development
+  environment and in the Git bundle. Rebuilding its commits through the API
+  would give them new SHAs and was ruled out by the product owner.
+- **Evidence**: `docs/development/logs/2026-12-30-github-connection-check.md`:
+  GitHub has no commit `0d58141` and no branch `restart/phase-0`; `main` is at
+  `4eddae5`.
+- **Why open**: Needs either the product owner's push from the bundle, or a
+  credential or tool in the development environment that can run `git push`.
+- **Closed by**: The branch on GitHub at the SHA named in the handover,
+  `main` unchanged, recorded in a log entry.
 
 ## K7. No PostgreSQL, Redis or Docker in the development environment
 
@@ -82,8 +92,10 @@ Format: ID, what is wrong, where, evidence, why it is open, what closes it.
 
 ## K8. GitHub REST API is rate-limited from this environment
 
-- **What**: Unauthenticated requests to `api.github.com` return 403 (shared IP
-  has exhausted the limit). Plain `git` over HTTPS works.
+- **What**: Unauthenticated requests to `api.github.com` from the development
+  environment return 403 (shared IP has exhausted the limit). Plain `git` over
+  HTTPS works. Requests through the GitHub MCP connection (since 2026-12-30)
+  are authenticated and are not affected.
 - **Why open**: Does not block anything in Phase 0. Phase 2 (GitHub integration)
   tests are specified as mocked, so no live access is needed for the test suite,
   but a real end-to-end check will need a token.

@@ -3,6 +3,23 @@
 One line per change, newest first. Full explanations are in `logs/`, decisions
 in `decisions/`.
 
+## 2026-12-30
+
+GitHub connection check. Log: `logs/2026-12-30-github-connection-check.md`.
+
+### Documentation (GitHub connection check)
+
+- The GitHub MCP connection (server version 19.8.0-pre, 45 GitHub tools) was
+  inspected: it authenticates as the repository's owner with admin and push
+  permission, and can read the repository, create commits file by file, create
+  branches that point at commits GitHub already has, and manage pull requests.
+  It cannot upload Git history. The branch `restart/phase-0` was therefore
+  **not** published and nothing was written to GitHub; rebuilding the commits
+  through the API was ruled out. GitHub still has only `main` at `4eddae5`.
+- The log contains the exact commands for publishing the branch from the
+  bundle with a plain `git push`. K6 and K8 reworded; `CURRENT-STATE.md`
+  points to the push step.
+
 ## 2026-12-29
 
 Final verification and handover. Log: `logs/2026-12-29-final-verification.md`.
